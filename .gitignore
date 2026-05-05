@@ -1,0 +1,13 @@
+public/
+resources/
+.hugo_build.lock
+.DS_Store
+Thumbs.db
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# Local backup
+OLD/
