@@ -33,9 +33,21 @@ let browser;
   const page=await context.newPage(); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'overview/',{waitUntil:'networkidle'});
   await page.waitForFunction(()=>!document.querySelector('#ov-search').disabled,{timeout:30000});
+  if(scenario!=='mobile') assert((await page.locator('.ov-graph').boundingBox()).height<=800);
   assert.equal(await page.locator('#ov-stat-pub').innerText(),String(pubs));
   assert.equal(await page.locator('#ov-stat-sw').innerText(),String(software));
   assert.equal(await page.locator('#ov-results li').count(),total);
+  assert.equal(await page.locator('#ov-results .ov-result-authors').count(),pubs);
+  assert(await page.locator('#ov-results li').first().evaluate(e=>e.querySelector('p').getBoundingClientRect().top >= e.querySelector('a').getBoundingClientRect().bottom));
+  assert.match(await page.locator('#ov-results li').first().innerText(),/Transplantation of LPS/);
+  const preprint=page.locator('#ov-results li').filter({has:page.locator('a[href="https://doi.org/10.21203/rs.3.rs-10029339/v1"]')});
+  assert.match(await preprint.innerText(),/Preprint · Research Square\. 2026/);
+  await page.locator('#ov-search').fill('preprint');
+  await page.waitForFunction(()=>document.querySelectorAll('#ov-results li').length===1);
+  assert.match(await page.locator('#ov-results li').innerText(),/Serum copper and calcium/);
+  await page.locator('#ov-search').press('Escape');
+  await page.waitForFunction(n=>document.querySelectorAll('#ov-results li').length===n,total);
+
   if(scenario==='blocked-cdn') assert.match(await page.locator('#ov-loading').innerText(),/Search, filters/);
   await page.locator('#ov-search').fill('zzzz-no-matching-publication');
   await page.waitForFunction(()=>window.__ovSearchHits?.size===0);
@@ -61,6 +73,11 @@ let browser;
   await page.waitForFunction(()=>!document.querySelector('#ov-search').disabled);
   assert.equal(await page.locator('#ov-results li').count(),matching);
   await page.getByRole('button',{name:'Reset all',exact:true}).click();
+  if(scenario==='desktop') assert(await page.evaluate(()=>{
+    const cy=document.querySelector('#ov-cy')._cyreg.cy;
+    const bounds=cy.elements().renderedBoundingBox();
+    return bounds.x1>=0 && bounds.y1>=0 && bounds.x2<=cy.width() && bounds.y2<=cy.height();
+  }));
   if(out){fs.mkdirSync(out,{recursive:true}); await page.screenshot({path:`${out}/${scenario}.png`,fullPage:true});}
   assert.deepEqual(errors,[]);
   results.push({scenario,pageErrors:errors,overflow:await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)});
