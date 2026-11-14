@@ -2,11 +2,15 @@
 
 R. Heller's academic site, built with Hugo extended and the pinned
 [Hugo Coder](https://github.com/luizdepra/hugo-coder) module. The Pages workflow
-publishes pushes to `main`.
+checks pull requests with read-only repository permissions and publishes tested
+`main` builds. Pull requests use the site's configured Pages URL for rendering;
+they cannot upload or deploy a Pages artifact.
 
 ## Local development
 
 Install Hugo **extended 0.159.2** (the CI version), Go >= 1.21, and Python >= 3.10.
+CI uses Go 1.26 with the committed module versions.
+The CI Hugo installer is checked against the pinned release SHA-256 before installation.
 The first build downloads the pinned theme module. The overview graph builder
 uses the standard library; optional PyYAML is not required. Browser checks
 add Node 24 and the development-only Playwright dependency in `package-lock.json`.

@@ -3,6 +3,7 @@ name: Deploy Hugo site to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     # Daily rebuild so the version and last-update lines on the software
     # cards follow the package repositories.
@@ -11,23 +12,28 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     env:
       HUGO_VERSION: 0.159.2
+      HUGO_SHA256: 71bc45cc8cd7ed7d378f279a8e6d222a4709911f8a2615bd4b829b7bb4d45f26
     steps:
       - name: Install Hugo CLI
         run: |
-          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
-          && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+          curl --fail --location --retry 3 \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb" \
+            --output "${RUNNER_TEMP}/hugo.deb"
+          echo "${HUGO_SHA256}  ${RUNNER_TEMP}/hugo.deb" | sha256sum --check
+          sudo dpkg -i "${RUNNER_TEMP}/hugo.deb"
 
       - name: Checkout
         uses: actions/checkout@v4
@@ -37,9 +43,10 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.21'
+          go-version: '1.26'
 
       - name: Setup Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: pages
         uses: actions/configure-pages@v5
 
@@ -64,11 +71,12 @@ jobs:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
           TZ: Europe/Berlin
+          SITE_BASE_URL: ${{ steps.pages.outputs.base_url || 'https://r-heller.github.io/website' }}
         run: |
           hugo \
             --gc \
             --minify \
-            --baseURL "${{ steps.pages.outputs.base_url }}/"
+            --baseURL "${SITE_BASE_URL%/}/"
 
       - uses: actions/setup-node@v4
         with:
@@ -87,11 +95,16 @@ jobs:
         run: bash scripts/check-overview-budget.sh public/
 
       - name: Upload artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
