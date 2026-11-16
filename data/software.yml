@@ -247,8 +247,8 @@
   logo_dark: "/website/images/hex/foldbenchR-dark.svg"
 
 - name: "Game Theory Course"
-  repo: "https://github.com/r-heller/equilibria"
-  docs: "https://r-heller.github.io/equilibria/"
+  repo: "https://github.com/CTTIR/equilibria"
+  docs: "https://cttir.github.io/equilibria/"
   language: "R"
   description: "#equilibria: a course-style teaching site on game theory, decision-making and simulation in R, with more than 240 pages in 32 topic areas and an interactive Nash-equilibrium explorer."
   topics: ["games-and-simulation"]
