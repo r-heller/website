@@ -19,4 +19,4 @@ Eight workshops (32 teaching units) on clinical AI and translational trauma rese
 
 #equilibria: a course-style teaching site on game theory, decision-making and simulation in R, with more than 240 pages in 32 topic areas and an interactive Nash-equilibrium explorer.
 
-[r-heller.github.io/equilibria](https://r-heller.github.io/equilibria/)
+[cttir.github.io/equilibria](https://cttir.github.io/equilibria/)
