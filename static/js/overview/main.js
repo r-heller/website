@@ -1,337 +1,397 @@
-// Overview network — entry point.
-// Phase 3: graph render. Phase 4: filters + URL state. Phase 5: search + list.
-import { initFilters } from './filters.js';
-import { initSearch, initList } from './search.js';
+import { initNetwork } from './network.js?v=5';
+import { initFilters } from './filters.js?v=2';
+import { category, searchIndex } from './search.js?v=2';
 
-const GRAPH_URL  = new URL('graph.json', document.baseURI).toString();
-const LAYOUT_KEY = 'ov-layout-v6';     // bumped: world-coord positions + post-init fit/center
+const get = id => document.getElementById('ov-' + id);
+const isPaper = n => n.type === 'publication';
+const labels = { all: 'All entries', publication: 'Publications', package: 'R packages', resource: 'Resources' };
+const plural = (n, name) => n + ' ' + name + (n === 1 ? '' : 's');
+const filterKeys = ['type','q','venue','method','rtopic','language','from','to','linked','view'];
 
-const TOPIC_VAR = ['--ov-t1','--ov-t2','--ov-t3','--ov-t4','--ov-t5','--ov-t6','--ov-t7','--ov-t8','--ov-t9','--ov-t10'];
-
-function cssVar(name) {
-  // Read from <body> so values cascaded from body.colorscheme-{light,dark}
-  // resolve to the active scheme — :root only sees the light defaults.
-  const el = document.body || document.documentElement;
-  return getComputedStyle(el).getPropertyValue(name).trim() || '#888';
+function el(tag, cls, text) {
+  const item = document.createElement(tag);
+  if (cls) item.className = cls;
+  if (text) item.textContent = text;
+  return item;
 }
 
-function topicColour(slug, topicIndex) {
-  const i = topicIndex.get(slug);
-  if (i == null) return cssVar('--ov-text-2');
-  return cssVar(TOPIC_VAR[(i - 1) % TOPIC_VAR.length]);
+function button(text, onClick, pressed) {
+  const b = el('button', '', text);
+  b.type = 'button';
+  b.onclick = onClick;
+  if (pressed !== undefined) b.setAttribute('aria-pressed', String(pressed));
+  return b;
 }
 
-function shapeFor(type) {
-  return type === 'publication' ? 'ellipse'
-       : type === 'software'    ? 'round-rectangle'
-                                : 'triangle';
-}
-
-function buildElements(graph, topicIndex) {
-  const nodes = [];
-  for (const n of graph.nodes) {
-    const colour = topicColour(n.primary_topic, topicIndex);
-    nodes.push({
-      data: {
-        id: n.id,
-        label: n.title,
-        type: n.type,
-        url: n.url,
-        year: n.year || null,
-        venue: n.venue || null,
-        authors: n.authors || null,
-        description: n.description || null,
-        primary_topic: n.primary_topic,
-        colour,
-      },
-      classes: n.type,
-    });
-  }
-
-  const edges = graph.edges.map((e, i) => ({
-    data: { id: `e${i}`, source: e.source, target: e.target, kind: e.kind, weight: e.weight },
-    classes: e.kind,
-  }));
-
-  return { nodes, edges };
-}
-
-function styleSheet() {
-  return [
-    {
-      selector: 'node',
-      style: {
-        'background-color': 'data(colour)',
-        'border-color': 'data(colour)',
-        'border-width': 0,
-        'label': '',
-        'width': 20,
-        'height': 20,
-      },
-    },
-    { selector: 'node.publication', style: { 'shape': 'ellipse', 'width': 20, 'height': 20 } },
-    { selector: 'node.software',    style: { 'shape': 'round-rectangle', 'width': 22, 'height': 22 } },
-    {
-      selector: 'edge',
-      style: {
-        'curve-style': 'haystack',
-        'width': 0.7,
-        'line-color': cssVar('--ov-edge'),
-        'opacity': 0.25,
-      },
-    },
-    {
-      selector: 'edge.topic-related',
-      style: {
-        'line-style': 'dashed',
-        'line-color': cssVar('--ov-edge'),
-        'opacity': 0.15,
-        'width': 0.7,
-      },
-    },
-    {
-      selector: 'edge.shared-tags',
-      style: {
-        'line-style': 'solid',
-        'line-color': cssVar('--ov-edge'),
-        'opacity': 0.32,
-        'width': 'mapData(weight, 1, 5, 0.8, 2.4)',
-      },
-    },
-    {
-      selector: 'edge.used-in',
-      style: {
-        'curve-style': 'bezier',
-        'line-style': 'solid',
-        'opacity': 0.65,
-        'width': 2,
-        'target-arrow-shape': 'triangle',
-        'target-arrow-color': cssVar('--ov-edge'),
-        'line-color': cssVar('--ov-edge'),
-      },
-    },
-    {
-      selector: 'node:active, node.hover',
-      style: {
-        'border-width': 2,
-        'border-color': cssVar('--ov-highlight'),
-      },
-    },
-  ];
-}
-
-function showTooltip(el, evt) {
-  const tip = document.getElementById('ov-tooltip');
-  const d = el.data();
-  let html = `<div style="font-weight:600;line-height:1.3;margin-bottom:.25rem;">${escapeHtml(d.label)}</div>`;
-  if (d.type === 'publication') {
-    html += `<div style="color:var(--ov-text-2);font-size:.75rem;line-height:1.35;margin-bottom:.2rem;">${escapeHtml(d.authors || '')}</div>`;
-    html += `<div style="font-size:.75rem;"><em>${escapeHtml(d.venue || '')}</em> · ${d.year ?? ''}</div>`;
-  } else if (d.type === 'software') {
-    html += `<div style="color:var(--ov-text-2);font-size:.75rem;line-height:1.35;">${escapeHtml(d.description || '')}</div>`;
-  }
-  if (d.url) {
-    const which = d.type === 'publication' ? 'DOI' : 'GitHub';
-    html += `<div style="margin-top:.35rem;font-size:.7rem;color:var(--link-color, #3D5A80);">Click to open ${which} ↗</div>`;
-  }
-  tip.innerHTML = html;
-  const cont = document.querySelector('.ov-graph').getBoundingClientRect();
-  const x = (evt.originalEvent?.clientX ?? cont.left + cont.width / 2) - cont.left + 12;
-  const y = (evt.originalEvent?.clientY ?? cont.top + cont.height / 2) - cont.top + 12;
-  tip.style.left = `${x}px`;
-  tip.style.top = `${y}px`;
-  tip.style.opacity = '1';
-}
-
-function hideTooltip() {
-  const tip = document.getElementById('ov-tooltip');
-  if (tip) tip.style.opacity = '0';
-}
-
-function escapeHtml(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c =>
-    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function persistLayout(cy) {
-  const positions = {};
-  cy.nodes().forEach(n => {
-    const p = n.position();
-    positions[n.id()] = { x: Math.round(p.x), y: Math.round(p.y) };
-  });
-  try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(positions)); }
-  catch { /* localStorage may be full or disabled — ignore */ }
-}
-
-function readLayoutCache() {
+function link(text, href) {
+  const a = el('a', '', text);
   try {
-    const raw = localStorage.getItem(LAYOUT_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch { return null; }
+    const url = new URL(href);
+    if (['https:', 'http:'].includes(url.protocol)) a.href = url.href;
+  } catch { /* Keep malformed destinations as text. */ }
+  return a;
 }
 
-function topicIndexFromGraph(graph) {
-  const m = new Map();
-  graph.topics.research.forEach(t => m.set(t.slug, t.colour_index));
-  return m;
+function logo(n) {
+  const box = el('span', 'ov-logo');
+  for (const src of [n.logo, n.logo_dark].filter(Boolean)) {
+    const img = el('img', src === n.logo_dark ? 'ov-dark' : 'ov-light');
+    img.src = src;
+    img.alt = '';
+    box.append(img);
+  }
+  return box;
 }
 
-// Deterministic topic-clustered layout in fixed world coordinates.
-// Cytoscape's fit:true rescales to whatever the container is — so we don't
-// need to know the container size at layout time. This removes the whole
-// race-condition class around clientWidth/Height being 0 at init.
-function computeClusteredLayout(nodes, graph) {
-  const RING = 600;            // distance from origin to each topic centre
-  const topics = graph.topics.research;
+function citation(edition) {
+  return [edition.publication_status, edition.citation].filter(Boolean).join(' · ');
+}
 
-  const centres = new Map();
-  topics.forEach((t, i) => {
-    const a = (i / topics.length) * Math.PI * 2 - Math.PI / 2;
-    centres.set(t.slug, { x: Math.cos(a) * RING, y: Math.sin(a) * RING });
+// The selected edition comes first, even when a search found a translated title.
+function reference(node, edition, compact) {
+  const box = el('div', 'ov-reference');
+  const paper = isPaper(node);
+  const title = el(compact ? 'h2' : 'h3', 'ov-name');
+  title.append(link(edition.title || node.title, edition.url));
+  const tag = paper ? (compact ? [edition.publication_status || 'Publication', edition.year].join(' · ') : 'Publication')
+    : [category(node) === 'package' ? 'R package' : node.category, node.group].filter(Boolean).join(' · ');
+  box.append(el('span', 'ov-category', tag), title);
+  if (paper) {
+    const authors = el('p', 'ov-result-authors', edition.authors);
+    if (compact) {
+      const details = el('details');
+      details.append(el('summary', '', 'Authors'), authors);
+      box.append(el('p', '', edition.citation), details);
+    } else {
+      box.append(authors, el('p', '', citation(edition)));
+    }
+    box.append(el('p', 'ov-doi', edition.url.replace('https://doi.org/', 'DOI ')));
+    let shownTitle = !edition.title;
+    for (const other of node.editions) {
+      if (other === edition) continue;
+      const extra = el('div', 'ov-edition');
+      const name = other.title || (!shownTitle ? node.title : other.publication_status || 'Journal article');
+      if (!other.title) shownTitle = true;
+      extra.append(link(name, other.url), el('p', '', name === other.publication_status ? other.citation : citation(other)), el('p', '', other.authors),
+        el('p', 'ov-doi', other.url.replace('https://doi.org/', 'DOI ')));
+      box.append(extra);
+    }
+  } else {
+    box.append(el('p', '', node.description));
+    const destinations = el('div', 'ov-links');
+    if (node.docs && node.docs !== node.url) destinations.append(link('Documentation', node.docs));
+    if (node.cran) destinations.append(link('CRAN DOI', node.cran));
+    if (node.zenodo) destinations.append(link('Zenodo DOI', node.zenodo));
+    if (destinations.childElementCount) box.append(destinations);
+  }
+  return box;
+}
+
+// Draw the actual DOM connections, including wrapped titles and expanded citations.
+// The complete navigation and all reasons remain available without SVG.
+function draw() {
+  if (get('map').hidden) return;
+  const svg = get('lines');
+  const rect = svg.getBoundingClientRect();
+  const anchor = get('source').getBoundingClientRect();
+  const mobile = get('targets').getBoundingClientRect().top >= anchor.bottom;
+  const x = mobile ? 8 : anchor.right - rect.left;
+  const y = mobile ? anchor.bottom - rect.top : (anchor.top + anchor.bottom) / 2 - rect.top;
+  svg.replaceChildren();
+  for (const b of get('targets').querySelectorAll('button')) {
+    const end = b.getBoundingClientRect();
+    const u = end.left - rect.left;
+    const v = (end.top + end.bottom) / 2 - rect.top;
+    const mid = (x + u) / 2;
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('class', b.className);
+    path.setAttribute('d', 'M' + x + ' ' + y + (mobile
+      ? ' V' + (v - 12) + ' Q' + x + ' ' + v + ' ' + u + ' ' + v
+      : ' C' + mid + ' ' + y + ' ' + mid + ' ' + v + ' ' + u + ' ' + v));
+    svg.append(path);
+  }
+}
+
+function explore(graph) {
+  const nodes = new Map(graph.nodes.map(n => [n.id, n]));
+  const links = new Map(graph.nodes.map(n => [n.id, []]));
+  for (const edge of graph.edges) {
+    links.get(edge.source).push({ ...edge, node: nodes.get(edge.target) });
+    links.get(edge.target).push({ ...edge, node: nodes.get(edge.source) });
+  }
+  const topics = new Map([...graph.topics.research, ...graph.methods].map(t => [t.slug, t.label]));
+  const list = get('results'), map = get('map'), status = get('results-status');
+  const filters = initFilters(graph, (changed, reset) => {
+    state = changed;
+    if (reset) {
+      section = 'all';
+      network.reset();
+    }
+    last = null;
+    selected = null;
+    render();
   });
+  const search = searchIndex(graph);
+  const narrow = matchMedia('(max-width: 550px)');
+  const placeholder = get('search').placeholder;
+  const sizeSearch = () => { get('search').placeholder = narrow.matches ? 'Search' : placeholder; };
+  narrow.addEventListener('change', sizeSearch);
+  sizeSearch();
+  const views = get('views'), atlas = get('atlas');
+  let state, selected, section, related, page, results, inNetwork, last;
+  const stats = graph.stats;
+  get('totals').textContent = stats.edges_total + ' connections across ' + stats.linked_publications +
+    ' publications and ' + stats.linked_packages + ' R packages. The catalogue includes ' +
+    stats.dois + ' DOIs in ' + stats.publications + ' entries.';
 
-  const buckets = new Map();
-  for (const n of nodes) {
-    const t = n.data.primary_topic || (topics[0] && topics[0].slug);
-    if (!buckets.has(t)) buckets.set(t, []);
-    buckets.get(t).push(n);
+  const network = initNetwork(graph, links, logo, open);
+
+  views.onkeydown = event => {
+    const tabs = [...views.querySelectorAll('button:enabled')];
+    const index = tabs.indexOf(event.target);
+    const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    tabs[(next + tabs.length) % tabs.length].focus();
+  };
+
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    state = filters.read(params);
+    const type = params.get('type');
+    section = ['publication', 'package', 'resource', 'none', 'software'].includes(type) ? type : 'all';
+    selected = nodes.get(params.get('focus')) || null;
+    if (selected && category(selected) === 'resource') selected = null;
+    inNetwork = !selected && (params.get('view') === 'network' || !filterKeys.some(k => params.has(k)));
+    if (inNetwork) section = 'all';
+    if (selected) last = selected;
+    related = params.get('related') === '1';
+    page = Math.max(0, parseInt(params.get('page'), 10) - 1 || 0);
+    render();
   }
 
-  for (const [topic, items] of buckets) {
-    const c = centres.get(topic) || { x: 0, y: 0 };
-    const r = Math.max(80, Math.sqrt(items.length) * 38);
-    items.forEach((n, i) => {
-      const angle = (i / items.length) * Math.PI * 2;
-      const jitter = (Math.random() - 0.5) * 18;
-      n.position = {
-        x: c.x + Math.cos(angle) * (r + jitter),
-        y: c.y + Math.sin(angle) * (r + jitter),
-      };
+  function save(push) {
+    const url = new URL(location.href);
+    const params = url.searchParams;
+    for (const key of [...filterKeys,'focus','page','related'])
+      params.delete(key);
+    filters.write(params);
+    if (inNetwork) {
+      if (filterKeys.some(key => params.has(key))) params.set('view', 'network');
+    } else if (section !== 'all') params.set('type', section);
+    if (selected) {
+      params.set('focus', selected.id);
+      if (related) params.set('related', '1');
+      if (page) params.set('page', page + 1);
+    } else if (!inNetwork && section === 'all') params.set('view', 'list');
+    if (url.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', url);
+  }
+
+  function open(node, showRelated = false) {
+    inNetwork = false;
+    last = selected = node;
+    page = 0;
+    related = showRelated;
+    filters.close();
+    render(true);
+    get('source').tabIndex = -1;
+    get('source').focus({ preventScroll: true });
+    get('views').scrollIntoView({ block: 'nearest' });
+  }
+
+  function showView(key) {
+    selected = null;
+    inNetwork = key === 'network';
+    section = inNetwork ? 'all' : key;
+    render(true);
+    views.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+  }
+
+  function tab(key, label, panel, active, onClick) {
+    const item = button(label, onClick);
+    item.id = 'ov-tab-' + key;
+    item.setAttribute('role', 'tab');
+    item.setAttribute('aria-selected', String(active));
+    item.setAttribute('aria-controls', 'ov-' + panel);
+    item.tabIndex = active ? 0 : -1;
+    if (active) get(panel).setAttribute('aria-labelledby', item.id);
+    return item;
+  }
+
+  function render(push = false) {
+    const matches = search(state).filter(({node}) => !state.linked || links.get(node.id).length);
+    const subset = key => matches.filter(({ node }) => key === 'all' ||
+      (key === 'software' ? !isPaper(node) : category(node) === key));
+    results = subset(section);
+    if (section === 'package') results.sort((a,b) => a.node.title.localeCompare(b.node.title));
+    // A search or topic can match either endpoint. Year, venue and language
+    // still apply to the opposite endpoint when expanding a match.
+    const eligible = inNetwork && new Map(search({...state, q:'', method:new Set(), rtopic:new Set()})
+      .map(({node,edition}) => [node.id, edition]));
+    const choices = results.filter(({node}) =>
+      links.get(node.id).some(r => !eligible || eligible.has(r.node.id)));
+    const first = choices.find(r => r.node === last) || choices[0];
+    const details = tab('connections', 'Connections', 'map', !!selected, () => {
+      if (!selected && first) open(first.node);
     });
+    details.disabled = !selected && !first;
+    views.replaceChildren(
+      tab('network', 'Network', 'atlas', inNetwork, () => showView('network')), details,
+      ...Object.entries(labels).map(([key,label]) =>
+        tab(key, label + ' (' + subset(key).length + ')', 'list',
+          !inNetwork && !selected && section === key, () => showView(key))));
+    atlas.hidden = !inNetwork;
+    get('list').hidden = inNetwork || !!selected;
+    map.hidden = !selected;
+    list.replaceChildren();
+    network.hideTip();
+    if (inNetwork) {
+      status.textContent = network.show(choices, eligible, last);
+    } else if (selected) renderMap();
+    else {
+      status.textContent = results.length ? results.length + (results.length === 1 ? ' matching entry' : ' matching entries')
+        : 'No matching entries. Clear the search or reset the filters.';
+      const fragment = document.createDocumentFragment();
+      for (const {node, edition} of results) {
+        const li = el('li');
+        li.dataset.id = node.id;
+        const ref = reference(node, edition, false);
+        if (node.logo) li.append(logo(node));
+        const count = links.get(node.id).length;
+        if (category(node) !== 'resource') {
+          const label = count ? plural(count, isPaper(node) ? 'R package' : 'publication')
+            : 'No ' + (isPaper(node) ? 'package' : 'publication') + ' link';
+          if (count || similar(node).length) {
+            const b = button(count ? label : (isPaper(node) ? 'Related papers' : 'Same field'), () => {
+              open(node, !count);
+            });
+            b.setAttribute('aria-label', b.textContent + ' related to ' + node.title);
+            ref.append(b);
+          }
+          if (!count) ref.append(el('span', 'ov-unlinked', label));
+        }
+        li.append(ref);
+        fragment.append(li);
+      }
+      list.append(fragment);
+    }
+    save(push);
+  }
+
+  // Related items of the same kind are a separate browsing aid. They are never
+  // counted as publication–package connections.
+  function similar(n) {
+    const matches = [];
+    for (const other of graph.nodes) {
+      if (other === n || category(other) !== category(n)) continue;
+      const shared = [...n.methods, ...n.topics].filter(t =>
+        other.methods.includes(t) || other.topics.includes(t));
+      const group = n.group && n.group === other.group;
+      if (isPaper(n) ? !shared.length : !group) continue;
+      matches.push({ node: other, kind: 'similar', score: shared.length,
+        reason: group ? n.group : shared.map(t => topics.get(t)).join(' · ') });
+    }
+    return matches.sort((a,b) => b.score - a.score);
+  }
+
+  function renderMap() {
+    const n = selected;
+    const paper = isPaper(n);
+    const peers = similar(n);
+    const direct = links.get(n.id);
+    if (!peers.length) related = false;
+    const rows = related ? peers : direct;
+    const size = rows.length && isPaper(rows[0].node) ? 3 : 6;
+    const pages = Math.ceil(rows.length / size);
+    if (page >= pages) page = 0;
+    const start = page * size;
+    const label = paper ? 'R packages' : 'Publications';
+    const alt = paper ? 'Related papers' : 'Same field';
+    const changeMode = value => {
+      related = value;
+      page = 0;
+      render(true);
+      get('neighbours').querySelector('[aria-pressed="true"]').focus();
+    };
+    const mode = button(label + ' (' + direct.length + ')', () => changeMode(false), !related);
+    get('neighbours').replaceChildren(mode);
+    if (peers.length) get('neighbours').append(button(alt + ' (' + peers.length + ')', () => changeMode(true), related));
+    const sequence = results.filter(r => category(r.node) === category(n) && links.get(r.node.id).length);
+    const index = sequence.findIndex(r => r.node === n);
+    const nav = get('sequence');
+    nav.replaceChildren();
+    if (index >= 0 && sequence.length > 1) {
+      const step = delta => open(sequence[(index + delta + sequence.length) % sequence.length].node);
+      const prev = button('‹', () => step(-1)), next = button('›', () => step(1));
+      prev.setAttribute('aria-label', 'Previous connected entry');
+      next.setAttribute('aria-label', 'Next connected entry');
+      nav.append(prev, el('span', '', (paper ? 'Paper ' : 'Package ') + (index + 1) + ' of ' + sequence.length), next);
+    }
+    if (state.q || section !== 'all' || results.length < nodes.size) {
+      nav.replaceChildren(button('Back to results (' + results.length + ')', () => showView(section)));
+    }
+    const source = get('source');
+    const entry = results.find(r => r.node === n)?.edition || n.editions?.[0] || n;
+    source.replaceChildren();
+    if (n.logo) source.append(logo(n));
+    source.append(reference(n, entry, true));
+    status.textContent = n.title + ' — ' + (related ? alt : label) + ' (' + rows.length + ')';
+    const targets = get('targets');
+    targets.replaceChildren();
+    if (!rows.length) targets.append(el('p', 'ov-empty', paper ?
+      'No specific R package has been linked to this publication.' :
+      'No publication in this catalogue has a specific link to this package.'));
+    for (const { node, kind, reason } of rows.slice(start, start + size)) {
+      const b = button('', () => open(node));
+      b.className = 'ov-' + kind;
+      b.dataset.id = node.id;
+      if (node.logo) b.append(logo(node));
+      const text = el('span', 'ov-branch');
+      const title = el('strong', '', node.title);
+      const detail = el('span', 'ov-reason');
+      const kindName = { method: 'Method', context: 'Context', similar: 'Shared' }[kind];
+      detail.append(el('b', '', kindName), ' · ' + reason);
+      if (isPaper(node)) text.append(el('span', 'ov-year', [node.editions[0].year,
+        node.editions[0].publication_status].filter(Boolean).join(' · ')));
+      text.append(title, detail);
+      b.append(text);
+      targets.append(b);
+    }
+    const pager = get('pager');
+    pager.replaceChildren();
+    if (pages > 1) {
+      const turn = delta => {
+        page += delta;
+        renderMap();
+        save(false);
+        get('targets').querySelector('button').focus();
+      };
+      const prev = button('Previous', () => turn(-1)), next = button('Next', () => turn(1));
+      prev.disabled = page === 0;
+      next.disabled = page + 1 >= pages;
+      pager.append(prev, el('span', '', (start+1) + '–' + Math.min(start+size, rows.length) + ' of ' + rows.length), next);
+    }
+    draw();
+  }
+
+  const observer = new ResizeObserver(draw);
+  for (const target of [get('source'), get('targets'), get('lines')]) observer.observe(target);
+  window.addEventListener('popstate', restore);
+  const deepLink = new URLSearchParams(location.search);
+  restore();
+  if (deepLink.has('focus') || filterKeys.some(key => deepLink.has(key))) {
+    get('search').scrollIntoView({ block: 'start' });
   }
 }
-
-function loadScript(src, integrity) {
-  return new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = src; s.async = false;
-    if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
-    s.onload = resolve;
-    s.onerror = () => reject(new Error(`failed to load ${src}`));
-    document.head.append(s);
-  });
-}
-
-const CDN = [
-  ['https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js', 'sha384-H3uzGzTfGHUAumB8+s4GEdfFwzAceN9wCCndN8AXubWKFIPuBSWKKtWDx7RhSf/z'],
-];
-
-const isMobile = window.matchMedia('(max-width: 767px)').matches;
 
 async function init() {
-  const cyContainer = document.getElementById('ov-cy');
-  const loading = document.getElementById('ov-loading');
-
-  let graph;
-  try {
-    const r = await fetch(GRAPH_URL);
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    graph = await r.json();
-  } catch (e) {
-    if (loading) loading.textContent = `failed to load graph (${e.message})`;
-    return;
-  }
-
-  const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-  setText('ov-stat-pub',    graph.stats.publications);
-  setText('ov-stat-sw',     graph.stats.software);
-  initList({ graph });
-  const edgesEl = document.getElementById('ov-stat-edges');
-  if (edgesEl) edgesEl.textContent =
-    `${graph.stats.edges_total} edges · ${(graph.stats.coverage * 100).toFixed(0)}% coverage`;
-
-  // Mobile: skip Cytoscape entirely; list + search + filters still work.
-  if (isMobile) {
-    if (loading) loading.textContent = 'graph hidden on small screens';
-    initSearch({ graph });
-    initFilters({ graph, cy: stubCy(), store: null });
-    return;
-  }
-
-  // Desktop: load Cytoscape from CDN, then proceed.
-  try {
-    for (const [url, integrity] of CDN) await loadScript(url, integrity);
-  } catch (e) {
-    if (loading) loading.textContent = 'Graph unavailable. Search, filters and the publication list remain available.';
-    initSearch({ graph });
-    initFilters({ graph, cy: stubCy(), store: null });
-    return;
-  }
-
-  const topicIndex = topicIndexFromGraph(graph);
-  const { nodes, edges } = buildElements(graph, topicIndex);
-
-  const cached = readLayoutCache();
-  const useCached = cached && typeof cached === 'object' && nodes.every(n => {
-    const p = cached[n.data.id];
-    return p && Number.isFinite(p.x) && Number.isFinite(p.y);
-  });
-  if (!useCached) computeClusteredLayout(nodes, graph);
-  if (useCached) {
-    nodes.forEach(n => { const p = cached[n.data.id]; if (p) n.position = p; });
-  }
-
-  const cy = cytoscape({
-    container: cyContainer,
-    elements: { nodes, edges },
-    style: styleSheet(),
-    minZoom: 0.2,
-    maxZoom: 4,
-    wheelSensitivity: 0.25,
-    layout: { name: 'preset', fit: true, padding: 30 },
-  });
-
-  // Re-fit after a frame so the container has measured dimensions, no matter
-  // what state it was in at construction time.
-  const settle = () => { try { cy.resize(); cy.fit(undefined, 30); } catch {} };
-  requestAnimationFrame(settle);
-  setTimeout(settle, 50);
-  setTimeout(settle, 250);
-  window.addEventListener('resize', () => { cy.resize(); cy.fit(undefined, 30); });
-
-  cy.ready(() => {
-    loading.style.display = 'none';
-    if (!useCached) persistLayout(cy);
-    initSearch({ graph });
-    initFilters({ graph, cy, store: null });
-  });
-
-  cy.on('mouseover', 'node', (evt) => showTooltip(evt.target, evt));
-  cy.on('mousemove', 'node', (evt) => showTooltip(evt.target, evt));
-  cy.on('mouseout',  'node', () => hideTooltip());
-
-  cy.on('tap', 'node', (evt) => {
-    const url = evt.target.data('url');
-    if (url) window.open(url, '_blank', 'noopener');
-  });
-
-  // Re-style on Coder theme toggle (body class flips between colorscheme-light / -dark).
-  const restyle = () => cy.style(styleSheet());
-  const observer = new MutationObserver(restyle);
-  observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  // Also re-style if the OS scheme flips while in colorscheme-auto.
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
+  const response = await fetch(new URL('graph.json?v=3', document.baseURI));
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const graph = await response.json();
+  if (graph.schema_version !== 2) throw new Error('Unexpected overview data version');
+  explore(graph);
 }
-
-function stubCy() {
-  const empty = { forEach() {}, addClass() {}, removeClass() {}, nonempty: () => false };
-  return {
-    batch(fn) { fn(); },
-    nodes() { return Object.assign(empty, { style() {} }); },
-    edges() { return Object.assign(empty, { style() {} }); },
-    getElementById() { return empty; },
-    on() {},
-  };
-}
-
-init();
+init().catch(error => {
+  get('results-status').textContent = 'The catalogue could not load. Reload this page or use the publication and software links above.';
+  console.error(error);
+});

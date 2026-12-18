@@ -1,299 +1,167 @@
-// Overview network — filter rail, URL state, live counts (Phase 4).
-// Phase 5 piggybacks on the same `ov-state-change` event with a `matched` payload.
+const get = id => document.getElementById(id);
 
-const URL_KEYS = {
-  type: 'type', rtopic: 'rtopic',
-  method: 'method', from: 'from', to: 'to',
-  venue: 'venue', language: 'language',
-};
+// Only the filter labels are consolidated. Keep each printed citation intact.
+const venueAliases = new Map([
+  ['antioxidants', 'Antioxidants (Basel, Switzerland)'],
+  ['bmj military health', 'BMJ Military Health'],
+  ['injury-international journal of the care of the injured', 'Injury'],
+  ['nutrients', 'Nutrients'],
+  ['redox biology', 'Redox Biology'],
+  ['spinal cord', 'Spinal Cord'],
+]);
 
-const ALL_TYPES = ['publication', 'software'];
-
-export function initFilters({ graph, cy, store }) {
-  const rail = document.getElementById('ov-rail-body');
-  rail.innerHTML = '';
-
-  // -------------------- state --------------------------------------------
-  const yearsAll = graph.nodes
-    .filter(n => n.type === 'publication' && n.year)
-    .map(n => n.year);
-  const yearMin = Math.min(...yearsAll);
-  const yearMax = Math.max(...yearsAll);
-
-  const venues = Array.from(new Set(
-    graph.nodes.filter(n => n.type === 'publication' && n.venue).map(n => n.venue)
-  )).sort();
-  const languages = Array.from(new Set(
-    graph.nodes.filter(n => n.type === 'software' && n.language).map(n => n.language)
-  )).sort();
-
-  const state = {
-    types: new Set(ALL_TYPES),
-    rtopics: new Set(),
-    methods: new Set(),
-    venues: new Set(),
-    languages: new Set(),
-    yearFrom: yearMin,
-    yearTo: yearMax,
-  };
-  hydrateFromURL(state, { yearMin, yearMax });
-
-  // -------------------- DOM ----------------------------------------------
-  const sectionType    = makeChipSection('Type', renderTypeChips(state, graph));
-  const sectionRtopic  = makeChipSection('Research topic', renderRTopicChips(state, graph));
-  const sectionMethod  = makeChipSection('Method', renderMethodChips(state, graph));
-  const sectionYear    = makeYearSlider(state, yearMin, yearMax);
-  const sectionVenue   = makeChipSection('Venue', renderVenueChips(state, venues, graph));
-  const sectionLang    = makeChipSection('Language', renderLanguageChips(state, languages, graph));
-  const reset = document.createElement('button');
-  reset.type = 'button';
-  reset.className = 'reset';
-  reset.textContent = 'Reset all';
-  reset.addEventListener('click', () => {
-    state.types = new Set(ALL_TYPES);
-    state.rtopics.clear(); state.methods.clear();
-    state.venues.clear(); state.languages.clear();
-    state.yearFrom = yearMin; state.yearTo = yearMax;
-    rerenderAll();
-    cy.fit?.(undefined, 30);
-  });
-
-  rail.append(sectionType, sectionRtopic, sectionMethod,
-              sectionYear, sectionVenue, sectionLang, reset);
-
-  // -------------------- apply --------------------------------------------
-  function rerenderAll() {
-    sectionType.body.replaceChildren(...renderTypeChips(state, graph));
-    sectionRtopic.body.replaceChildren(...renderRTopicChips(state, graph));
-    sectionMethod.body.replaceChildren(...renderMethodChips(state, graph));
-    sectionVenue.body.replaceChildren(...renderVenueChips(state, venues, graph));
-    sectionLang.body.replaceChildren(...renderLanguageChips(state, languages, graph));
-    sectionYear.syncState();
-    apply();
+function venueName(value) {
+  if (value.startsWith('Journal of trace elements in medicine and biology')) {
+    return 'Journal of Trace Elements in Medicine and Biology';
   }
+  return venueAliases.get(value.toLowerCase()) || value;
+}
 
-  function apply() {
-    const searchHits = window.__ovSearchHits; // Set<id> | null, owned by search.js
-    let matched = computeMatched(graph, state);
-    if (searchHits) {
-      const intersect = new Set();
-      matched.forEach(id => { if (searchHits.has(id)) intersect.add(id); });
-      matched = intersect;
+export function initFilters(graph, change) {
+  const input = get('ov-search');
+  const panel = get('ov-filters');
+  const toggle = get('ov-toggle');
+  const reset = get('ov-reset');
+  const editions = graph.nodes.flatMap(n => n.editions || []);
+  for (const e of editions) e.venue = venueName(e.venue);
+  const years = editions.map(e => e.year);
+  const min = Math.min(...years), max = Math.max(...years);
+  const strings = values => [...new Set(values.filter(Boolean))].sort((a,b) => a.localeCompare(b))
+    .map(label => ({ slug: label, label }));
+  const sections = [
+    ['rtopic', 'Research topics', graph.topics.research],
+    ['method', 'Methods', graph.methods],
+    ['venue', 'Publication venues', strings(editions.map(e => e.venue))],
+    ['language', 'Software languages', strings(graph.nodes.map(n => n.language))],
+  ];
+  const controls = [];
+  let state;
+  function read(params) {
+    const year = (key, fallback) => {
+      const n = Number(params.get(key));
+      return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
+    };
+    state = { q: params.get('q') || '', from: year('from', min), to: year('to', max),
+      linked: params.get('linked') === '1' };
+    if (state.from > state.to) [state.from, state.to] = [state.to, state.from];
+    for (const [key,, values] of sections) {
+      const raw = params.get(key) || '';
+      let items = raw.split(',');
+      if (key === 'venue' && raw.startsWith('[')) {
+        try { items = JSON.parse(raw); } catch { items = []; }
+      }
+      if (key === 'venue') items = items.filter(v => typeof v === 'string').map(venueName);
+      state[key] = new Set(values.filter(t => items.includes(t.slug)).map(t => t.slug));
     }
-    cy.batch(() => {
-      cy.nodes().forEach(n => {
-        const ok = matched.has(n.id());
-        n.style('display', ok ? 'element' : 'none');
-        n.style('opacity', ok ? 1 : 0.15);
-      });
-      cy.edges().forEach(e => {
-        const ok = matched.has(e.source().id()) && matched.has(e.target().id());
-        e.style('display', ok ? 'element' : 'none');
-      });
-    });
-    updateCounts(matched, graph);
-    writeURL(state, { yearMin, yearMax });
-    document.dispatchEvent(new CustomEvent('ov-matched', { detail: { matched } }));
+    input.value = state.q;
+    sync();
+    return state;
   }
 
-  document.addEventListener('ov-state-change', () => rerenderAll());
-  document.addEventListener('ov-search-change', () => apply());
-  apply();
-}
-
-// ============================================================================
-// Section builders
-// ============================================================================
-function makeChipSection(label, chips) {
-  const wrap = document.createElement('div');
-  const h = document.createElement('h4');
-  h.textContent = label;
-  const body = document.createElement('div');
-  body.className = 'ov-chip-group';
-  body.append(...chips);
-  wrap.append(h, body);
-  wrap.body = body;
-  return wrap;
-}
-
-function chip({ label, count, pressed, colourIdx, on }) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'ov-chip' + (colourIdx ? ` ov-topic-${colourIdx}` : '');
-  b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
-  if (colourIdx) {
-    const sw = document.createElement('span'); sw.className = 'swatch';
-    b.append(sw);
+  function write(params) {
+    for (const [key] of sections) {
+      const values = [...state[key]];
+      if (values.length) params.set(key, key === 'venue' ? JSON.stringify(values) : values.join(','));
+    }
+    if (state.q) params.set('q', state.q);
+    if (state.from !== min) params.set('from', state.from);
+    if (state.to !== max) params.set('to', state.to);
+    if (state.linked) params.set('linked', '1');
   }
-  b.append(document.createTextNode(`${label} · ${count}`));
-  b.addEventListener('click', on);
-  return b;
-}
 
-function renderTypeChips(state, graph) {
-  const counts = countsByType(graph);
-  return ALL_TYPES.map(t => chip({
-    label: capitalise(t), count: counts[t] || 0,
-    pressed: state.types.has(t),
-    on: () => { toggle(state.types, t); fire(); },
-  }));
-}
+  function sync() {
+    let count = Number(state.from !== min || state.to !== max) + Number(state.linked);
+    for (const [key] of sections) count += state[key].size;
+    toggle.textContent = count ? 'Filters (' + count + ')' : 'Filters';
+    for (const update of controls) update();
+  }
 
-function renderRTopicChips(state, graph) {
-  const counts = {};
-  graph.nodes.forEach(n => {
-    if (n.type !== 'publication' && n.type !== 'software') return;
-    (n.topics || []).forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+  function changed() {
+    sync();
+    change(state);
+  }
+
+  function showPanel(open) {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.onclick = () => showPanel(panel.hidden);
+  reset.onclick = () => {
+    read(new URLSearchParams());
+    showPanel(false);
+    change(state, true);
+  };
+  input.oninput = () => { state.q = input.value; changed(); };
+  for (const el of [input, toggle, reset]) el.disabled = false;
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target !== input) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    } else if (e.key === 'Escape' && e.target === input) {
+      e.preventDefault();
+      input.value = state.q = '';
+      changed();
+    } else if (e.key === 'Escape' && !panel.hidden) {
+      showPanel(false);
+      toggle.focus();
+    }
   });
-  return graph.topics.research.map(t => chip({
-    label: t.label, count: counts[t.slug] || 0,
-    pressed: state.rtopics.size === 0 ? false : state.rtopics.has(t.slug),
-    colourIdx: t.colour_index,
-    on: () => { toggle(state.rtopics, t.slug); fire(); },
-  }));
-}
 
-function renderMethodChips(state, graph) {
-  const counts = {};
-  graph.nodes.forEach(n => (n.methods || []).forEach(m => {
-    counts[m] = (counts[m] || 0) + 1;
-  }));
-  return graph.methods.map(m => chip({
-    label: m.label, count: counts[m.slug] || 0,
-    pressed: state.methods.has(m.slug),
-    on: () => { toggle(state.methods, m.slug); fire(); },
-  }));
-}
-
-function renderVenueChips(state, venues, graph) {
-  return venues.map(v => chip({
-    label: v.length > 28 ? v.slice(0, 27) + '…' : v,
-    count: graph.nodes.filter(n => n.venue === v).length,
-    pressed: state.venues.has(v),
-    on: () => { toggle(state.venues, v); fire(); },
-  }));
-}
-
-function renderLanguageChips(state, languages, graph) {
-  return languages.map(l => chip({
-    label: l, count: graph.nodes.filter(n => n.language === l).length,
-    pressed: state.languages.has(l),
-    on: () => { toggle(state.languages, l); fire(); },
-  }));
-}
-
-function makeYearSlider(state, lo, hi) {
-  const wrap = document.createElement('div');
-  const h = document.createElement('h4'); h.textContent = 'Year';
   const row = document.createElement('div');
-  row.style.cssText = 'display:flex; gap:.4rem; align-items:center; font-family:var(--ov-mono); font-size:.8rem;';
-  const a = document.createElement('input');
-  a.type = 'range'; a.min = lo; a.max = hi; a.value = state.yearFrom; a.style.flex = '1';
-  a.style.minWidth = '0'; a.setAttribute('aria-label', 'First publication year');
-  const b = document.createElement('input');
-  b.type = 'range'; b.min = lo; b.max = hi; b.value = state.yearTo; b.style.flex = '1';
-  b.style.minWidth = '0'; b.setAttribute('aria-label', 'Last publication year');
-  const lbl = document.createElement('span');
-  const sync = () => {
-    let f = +a.value, t = +b.value;
-    if (f > t) { [f, t] = [t, f]; }
-    state.yearFrom = f; state.yearTo = t;
-    lbl.textContent = `${f}–${t}`;
-    fire();
-  };
-  a.addEventListener('input', sync); b.addEventListener('input', sync);
-  lbl.textContent = `${state.yearFrom}–${state.yearTo}`;
-  row.append(a, b);
-  wrap.append(h, row, lbl);
-  wrap.syncState = () => {
-    a.value = state.yearFrom; b.value = state.yearTo;
-    lbl.textContent = `${state.yearFrom}–${state.yearTo}`;
-  };
-  return wrap;
-}
+  row.className = 'ov-years';
+  for (const [key, label] of [['from','First publication year'], ['to','Last publication year']]) {
+    const field = document.createElement('label');
+    field.textContent = key === 'from' ? 'Published from ' : 'to ';
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', label);
+    for (let y=min; y<=max; y++) select.add(new Option(y, y));
+    controls.push(() => { select.value = state[key]; });
+    select.onchange = () => {
+      state[key] = Number(select.value);
+      if (state.from > state.to) state[key === 'from' ? 'to' : 'from'] = state[key];
+      changed();
+    };
+    field.append(select);
+    row.append(field);
+  }
+  const linked = document.createElement('input');
+  linked.type = 'checkbox';
+  linked.onchange = () => { state.linked = linked.checked; changed(); };
+  controls.push(() => { linked.checked = state.linked; });
+  const label = document.createElement('label');
+  label.append(linked, ' With package–publication links only');
+  row.append(label);
+  panel.append(row);
 
-// ============================================================================
-// Filter logic
-// ============================================================================
-function computeMatched(graph, state) {
-  const out = new Set();
-  for (const n of graph.nodes) {
-    if (!state.types.has(n.type)) continue;
-    if (n.type === 'publication') {
-      if (n.year && (n.year < state.yearFrom || n.year > state.yearTo)) continue;
-      if (state.rtopics.size && !(n.topics || []).some(t => state.rtopics.has(t))) continue;
-      if (state.methods.size && !(n.methods || []).some(m => state.methods.has(m))) continue;
-      if (state.venues.size && !state.venues.has(n.venue)) continue;
-    } else if (n.type === 'software') {
-      if (state.rtopics.size && !(n.topics || []).some(t => state.rtopics.has(t))) continue;
-      if (state.methods.size && !(n.methods || []).some(m => state.methods.has(m))) continue;
-      if (state.languages.size && !state.languages.has(n.language)) continue;
+  for (const [key, heading, values] of sections) {
+    const section = document.createElement('details');
+    const summary = document.createElement('summary');
+    const group = document.createElement('div');
+    group.className = 'ov-options';
+    controls.push(() => {
+      const n = state[key].size;
+      summary.textContent = n ? heading + ' (' + n + ')' : heading;
+    });
+    for (const { slug, label } of values) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = () => {
+        const set = state[key];
+        if (set.has(slug)) set.delete(slug);
+        else set.add(slug);
+        changed();
+      };
+      controls.push(() => button.setAttribute('aria-pressed', String(state[key].has(slug))));
+      group.append(button);
     }
-    out.add(n.id);
+    section.append(summary, group);
+    panel.append(section);
   }
-  return out;
+  const done = document.createElement('button');
+  done.textContent = 'Show results';
+  done.onclick = () => { showPanel(false); toggle.focus(); };
+  panel.append(done);
+  return { read, write, close: () => showPanel(false) };
 }
-
-function countsByType(graph) {
-  return graph.nodes.reduce((a, n) => { a[n.type] = (a[n.type] || 0) + 1; return a; }, {});
-}
-
-function updateCounts(matched, graph) {
-  const c = { publication: 0, software: 0 };
-  for (const n of graph.nodes) if (matched.has(n.id)) c[n.type] = (c[n.type] || 0) + 1;
-  document.getElementById('ov-stat-pub').textContent = c.publication;
-  document.getElementById('ov-stat-sw').textContent  = c.software;
-}
-
-// ============================================================================
-// URL state
-// ============================================================================
-function writeURL(state, { yearMin, yearMax }) {
-  const u = new URL(location.href);
-  const set = (key, value) => {
-    if (value && value.length) u.searchParams.set(key, value);
-    else u.searchParams.delete(key);
-  };
-  set(URL_KEYS.type, state.types.size === ALL_TYPES.length ? '' :
-      state.types.size === 0 ? 'none' : Array.from(state.types).join(','));
-  set(URL_KEYS.rtopic,  Array.from(state.rtopics).join(','));
-  set(URL_KEYS.method,  Array.from(state.methods).join(','));
-  set(URL_KEYS.venue, state.venues.size ? JSON.stringify(Array.from(state.venues)) : '');
-  set(URL_KEYS.language, Array.from(state.languages).join(','));
-  set(URL_KEYS.from,    state.yearFrom !== yearMin ? String(state.yearFrom) : '');
-  set(URL_KEYS.to,      state.yearTo   !== yearMax ? String(state.yearTo)   : '');
-  history.replaceState(null, '', u.toString());
-}
-
-function hydrateFromURL(state, { yearMin, yearMax }) {
-  const u = new URL(location.href);
-  const get = (k) => u.searchParams.get(k);
-  const types = get(URL_KEYS.type);
-  if (types) state.types = new Set(types.split(',').filter(t => ALL_TYPES.includes(t)));
-  const fillSet = (key, target) => {
-    const v = get(key);
-    if (v) v.split(',').filter(Boolean).forEach(s => target.add(s));
-  };
-  fillSet(URL_KEYS.rtopic, state.rtopics);
-  fillSet(URL_KEYS.method, state.methods);
-  const venue = get(URL_KEYS.venue);
-  if (venue) {
-    try {
-      const values = JSON.parse(venue);
-      if (Array.isArray(values)) values.filter(v => typeof v === 'string').forEach(v => state.venues.add(v));
-    } catch { venue.split(',').filter(Boolean).forEach(v => state.venues.add(v)); }
-  }
-  fillSet(URL_KEYS.language, state.languages);
-  const f = parseInt(get(URL_KEYS.from), 10);
-  const t = parseInt(get(URL_KEYS.to),   10);
-  if (!Number.isNaN(f) && f >= yearMin && f <= yearMax) state.yearFrom = f;
-  if (!Number.isNaN(t) && t >= yearMin && t <= yearMax) state.yearTo   = t;
-  if (state.yearFrom > state.yearTo) [state.yearFrom, state.yearTo] = [state.yearTo, state.yearFrom];
-}
-
-// ============================================================================
-// helpers
-// ============================================================================
-function toggle(set, v) { set.has(v) ? set.delete(v) : set.add(v); }
-function fire() { document.dispatchEvent(new CustomEvent('ov-state-change')); }
-function capitalise(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }

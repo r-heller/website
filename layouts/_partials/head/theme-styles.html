@@ -1,0 +1,9 @@
+{{/* Keep the theme's styles without origin-root font preloads on project Pages. */}}
+{{ $names := slice "coder" }}
+{{ if .Site.Params.rtl }}{{ $names = $names | append "coder-rtl" }}{{ end }}
+{{ range $name := $names }}
+  {{ $opts := dict "targetPath" (printf "css/%s.css" $name) "enableSourceMap" hugo.IsServer }}
+  {{ $css := resources.Get (printf "scss/%s.scss" $name) | resources.ExecuteAsTemplate (printf "style.%s.css" $name) $ | toCSS $opts }}
+  {{ if not hugo.IsServer }}{{ $css = $css | resources.Minify | resources.Fingerprint }}{{ end }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" {{ with $css.Data.Integrity }}integrity="{{ . }}" crossorigin="anonymous"{{ end }} media="screen">
+{{ end }}

@@ -47,22 +47,45 @@ explicitly supplied. Generated graph/build files are ignored by Git.
 
 Edit `hugo.toml` for the nested Contributions menu, site metadata and theme
 settings. Add a Markdown file with title/date/draft front matter for a new post.
-Keep publication DOIs and annotation records in sync; the graph builder rejects
-missing or stale annotations rather than inventing relationships. Publication additions
-are reconciled against Zotero and verified DOI metadata. Preprints and conference
-abstracts retain their status in both the publication page and overview list;
-the list also shows full authors and journal citations.
+### Maintaining the overview
+
+1. Check author lists, DOI, year, publication type and venue with the publisher
+   or registry. Confirm the byline even when an author identifier matches.
+   Add a citation to `content/publications.md` and an entry to
+   `data/publication_annotations.yml`. Record the publication type, including
+   conference abstracts in journal supplements. The overview includes published
+   journal contributions and book chapters. Its venue and publication status
+   rules apply before grouping, separately from the full bibliography.
+   Use `group_with` for reviewed editions of the same work. Each source keeps
+   its own DOI, byline and citation. The overview lists the work once.
+2. Compare `data/software.yml` to public repositories and the CTTIR R-universe
+   registry. Record software DOIs on the package, avoiding a second publication
+   entry for the same software. Update artwork and check links before release.
+3. Review each R package against the eligible works in
+   `data/package_publications.yml`. A row applies to every pair of listed
+   packages and DOIs. Use `method` for a technique described in the work
+   and supported by the package. Use `context` for an adjacent question or
+   alternative approach. Neither label establishes historical software use.
+   Keep packages without a specific connection in the `unmatched` list.
+4. Rebuild and test. Duplicate DOI, title, repository, package or pair,
+   dangling references and missing package reviews stop the build. Similar
+   papers and packages in the same field are separate navigation options
+   and do not enter the publication–package totals.
 
 ## Analytics and publication
 
 `layouts/partials/head/extensions.html` loads the self-hosted Plausible
 statistics script. Review the actual endpoint behavior and privacy notice
 when changing analytics. Placeholder checks do not establish legal compliance.
-The overview uses a pinned third-party graph library with an integrity hash.
-The keyboard-accessible list, search and filters remain available if it fails.
-Filter URLs preserve empty type selections and journal names containing commas.
-The graph cache is checked before reuse; its
-320 KiB check covers this repository's overview JavaScript, excluding those CDNs.
+The interactive overview uses local JavaScript and SVG. The Network tab shows
+each linked publication and package once. Hover, focus or tap a node to preview
+its details and highlight its neighbours. Click, press Enter or tap again to
+open the Connections tab. Drag nodes with the mouse and use Fit to restore the
+layout. Entries without connections remain in the lists. Filters, search,
+selected records and connection pages can be shared by URL. Browser tests
+exercise the diagram in both directions, grouped editions, empty results,
+narrow screens and unavailable catalogue data. The compressed overview
+JavaScript budget is 320 KiB.
 
 The existing workflow builds the graph and site, runs the guards, and deploys a
 Pages artifact. Hosted CI results and publication must be checked for the exact

@@ -1,26 +1,8 @@
-"""Assemble the unified overview graph.
+"""Build the overview from reviewed publication, catalogue and relationship data.
 
-Reads:
-  - content/publications.md             (publication citations, hand-written HTML)
-  - data/publication_annotations.yml    (DOI → topics + methods)
-  - data/software.yml                   (10 R packages, fully annotated)
-  - data/_generated/cttir_tutorials.json (output of fetch_cttir_index.py)
-  - data/research_topics.yml, tutorial_topics.yml, methods.yml
-
-Writes:
-  - static/overview/graph.json          (nodes + edges + index for the page)
-
-Edge model (per OVERVIEW_PLAN.md Phase 1):
-  - shared-tags : same-type or cross-type, ≥2 shared tags or ≥1 shared method
-                  (effectively method-share for cross-domain).
-  - used-in     : reserved (no detection until CTTIR exposes references_doi/software).
-  - topic-related: same research_topic (within pubs+sw) or same tutorial_topic
-                   (within courses), thinner background structure.
-
-Cross-domain (publication ↔ course, software ↔ course) edges only form via
-methods → tutorial_topics. Capped at 3 strongest course matches per publication.
-
-CI gates (exit non-zero on failure) — see OVERVIEW_PLAN.md.
+Each publication edition retains its own citation. Only reviewed DOI groups
+share a display node. Broad topic or method overlap never creates a package
+link. Relationships are undirected and stored once, publication first.
 """
 from __future__ import annotations
 
@@ -29,7 +11,7 @@ import html
 import re
 import sys
 import urllib.request
-from collections import defaultdict
+from urllib.parse import urlsplit
 from pathlib import Path
 
 # ---------- minimal YAML loader (avoid PyYAML dependency) ----------------
@@ -44,7 +26,7 @@ def load_yaml(path: Path):
     text = path.read_text(encoding="utf-8")
     lines = []
     for raw in text.splitlines():
-        s = raw.split("#", 1)[0].rstrip() if not raw.lstrip().startswith("#") else ""
+        s = raw.rstrip() if not raw.lstrip().startswith("#") else ""
         if s.strip():
             lines.append(s)
     items: list[dict] = []
@@ -141,278 +123,164 @@ def parse_publications(md_path: Path) -> list[dict]:
                 "year": year,
                 "url": f"https://doi.org/{doi_m.group(1)}",
             })
+    if len(out) != md.count('<div class="publication-item">') or not out:
+        raise ValueError("Unparsed publication or missing publication year")
     return out
 
 
-# ---------- main ----------------------------------------------------------
+def normal(value: str) -> str:
+    return " ".join(value.casefold().split())
 
-def main() -> int:
-    repo = Path(__file__).resolve().parents[1]
+
+def unique_index(rows, key, label):
+    result = {}
+    for row in rows:
+        k = key(row)
+        if not k or k in result:
+            raise ValueError(f"Missing or duplicate {label}: {k!r}")
+        result[k] = row
+    return result
+
+
+def repo_key(row):
+    url = urlsplit(row["repo"])
+    if url.scheme != "https" or url.hostname != "github.com":
+        raise ValueError(f"Invalid public repository: {row['repo']}")
+    return url.path.casefold().rstrip("/").removesuffix(".git")
+
+
+def in_overview(publication, note):
+    # The bibliography also contains preliminary work and conference material.
+    venue = normal(publication["journal"]).replace(".", "")
+    if venue in {"wehrmedizinische monatsschrift", "wehrmed monatsschr", "wehrmed mo", "wmm",
+                 "research square", "medrxiv", "biorxiv", "arxiv"}:
+        return False
+    published = {"", "journal article", "article", "review", "editorial", "comment",
+                 "letter", "book chapter", "french edition"}
+    return all(normal(status) in published for status in
+               (publication["publication_status"], note.get("status", "")))
+
+
+def publication_nodes(publications, annotations):
+    pubs = unique_index(publications, lambda p: normal(p["doi"]), "publication DOI")
+    notes = unique_index(annotations, lambda a: normal(a["doi"]), "annotation DOI")
+    if pubs.keys() != notes.keys():
+        raise ValueError(f"Missing or stale annotations: {pubs.keys() ^ notes.keys()}")
+
+    # Filter individual editions before grouping so neither citations nor tags leak through.
+    pubs = {doi: p for doi, p in pubs.items() if in_overview(p, notes[doi])}
+    nodes = {}
+    by_doi = {}
+    for doi, p in pubs.items():
+        note = notes[doi]
+        parent = normal(note.get("group_with", doi))
+        if parent not in pubs or "group_with" in notes[parent]:
+            raise ValueError(f"Invalid publication group for {doi}: {parent}")
+        by_doi[doi] = f"pub-{parent}"
+        if parent != doi:
+            continue
+        nodes[doi] = {
+            "id": by_doi[doi], "type": "publication",
+            "title": note.get("display_title", p["title"]),
+            "editions": [], "topics": [], "methods": [],
+        }
+
+    for doi, p in pubs.items():
+        note = notes[doi]
+        node = nodes[normal(note.get("group_with", doi))]
+        for field in ("topics", "methods"):
+            node[field] = list(dict.fromkeys(node[field] + note[field]))
+        title = note.get("display_title", p["title"])
+        edition = {
+            "url": p["url"], "year": p["year"], "venue": p["journal"],
+            "citation": p["citation"], "authors": note.get("display_authors", p["authors"]),
+            "publication_status": note.get("status", p["publication_status"]),
+        }
+        if normal(title) != normal(node["title"]):
+            edition["title"] = title
+        if "group_with" in note:
+            node["editions"].append(edition)
+        else:
+            node["editions"].insert(0, edition)
+
+    unique_index(nodes.values(), lambda n: normal(n["title"]).rstrip("."), "publication title")
+    return list(nodes.values()), by_doi
+
+
+def package_links(reviews, packages, by_doi):
+    edges = {}
+    unmatched = set()
+    linked = set()
+    for row in reviews:
+        if "unmatched" in row:
+            unmatched.update(row["unmatched"])
+            continue
+        if row["kind"] not in ("method", "context") or not row["reason"].strip():
+            raise ValueError(f"Invalid connection: {row}")
+        for package in row["packages"]:
+            if package not in packages:
+                raise ValueError(f"Unknown R package: {package}")
+            for doi in row["dois"]:
+                if normal(doi) not in by_doi:
+                    raise ValueError(f"Unknown publication: {doi}")
+                source, target = by_doi[normal(doi)], packages[package]
+                key = source, target
+                if key in edges:
+                    raise ValueError(f"Duplicate connection: {key}")
+                edges[key] = {"source": source, "target": target,
+                              "kind": row["kind"], "reason": row["reason"]}
+                linked.add(package)
+    if unmatched != packages.keys() - linked:
+        raise ValueError(f"Missing or inconsistent package review: {unmatched ^ (packages.keys() - linked)}")
+    return list(edges.values())
+
+
+def build_graph(repo: Path, probe=False):
     data = repo / "data"
-
-    research_topics = load_yaml(data / "research_topics.yml")
-    tutorial_topics = load_yaml(data / "tutorial_topics.yml")
+    topics = load_yaml(data / "research_topics.yml")
     methods = load_yaml(data / "methods.yml")
     software = load_yaml(data / "software.yml")
-    pub_anno_list = load_yaml(data / "publication_annotations.yml")
-
-    rtopic_slugs = {t["slug"] for t in research_topics}
-    ttopic_slugs = {t["slug"] for t in tutorial_topics}
-    method_slugs = {m["slug"] for m in methods}
-    method_to_ttopics = {m["slug"]: list(m.get("tutorial_topics") or []) for m in methods}
-
-    pub_anno = {a["doi"]: a for a in pub_anno_list}
-    pubs = parse_publications(repo / "content" / "publications.md")
-
-    # CI gate: every pub has a DOI (parser already enforces).
-    # CI gate: every pub DOI present in annotations.
-    missing_anno = [p["doi"] for p in pubs if p["doi"] not in pub_anno]
-    if missing_anno:
-        print(f"[build] FATAL: {len(missing_anno)} publications without annotations:",
-              file=sys.stderr)
-        for d in missing_anno[:10]:
-            print(f"  - {d}", file=sys.stderr)
-        return 2
-    extra_anno = [d for d in pub_anno if d not in {p["doi"] for p in pubs}]
-    if extra_anno:
-        print(f"[build] FATAL: {len(extra_anno)} stale annotations:", file=sys.stderr)
-        for d in extra_anno[:10]:
-            print(f"  - {d}", file=sys.stderr)
-        return 2
-
-    # Soft URL probe (warn, never fail): some repos are private and 404 anonymously.
-    if "--probe-net" in sys.argv:
-        for sw in software:
-            try:
-                req = urllib.request.Request(sw["repo"], method="HEAD")
-                with urllib.request.urlopen(req, timeout=15) as r:
-                    if r.status >= 400:
-                        print(f"[build] WARN: {sw['name']} repo HEAD {r.status}: {sw['repo']}",
-                              file=sys.stderr)
-            except Exception as e:
-                print(f"[build] WARN: {sw['name']} repo unreachable ({sw['repo']}): {e}",
-                      file=sys.stderr)
-
-    # Courses are excluded from the overview network by design.
-    # (CTTIR tutorials live on cttir.github.io and don't belong in this graph.)
-    courses: list[dict] = []
-
-    # ---------------- node assembly ------------------------------------
-    nodes = []
-    for p in pubs:
-        a = pub_anno[p["doi"]]
-        topics = list(a.get("topics") or [])
-        meths = list(a.get("methods") or [])
-        for t in topics:
-            if t not in rtopic_slugs:
-                print(f"[build] FATAL: pub {p['doi']} has unknown topic {t}", file=sys.stderr)
-                return 2
-        for mt in meths:
-            if mt not in method_slugs:
-                print(f"[build] FATAL: pub {p['doi']} has unknown method {mt}", file=sys.stderr)
-                return 2
-        nodes.append({
-            "id": f"pub-{p['doi']}",
-            "type": "publication",
-            "title": p["title"],
-            "url": p["url"],
-            "year": p["year"],
-            "venue": p["journal"],
-            "authors": p["authors"],
-            "citation": p["citation"],
-            "publication_status": p["publication_status"],
-            "topics": topics,
-            "methods": meths,
-            "primary_topic": topics[0] if topics else None,
-        })
+    publications = parse_publications(repo / "content" / "publications.md")
+    nodes, by_doi = publication_nodes(publications, load_yaml(data / "publication_annotations.yml"))
+    unique_index(software, lambda sw: normal(sw["name"]), "software name")
+    unique_index(software, repo_key, "repository")
+    packages = {}
     for sw in software:
-        topics = list(sw.get("topics") or [])
-        meths = list(sw.get("methods") or [])
-        for t in topics:
-            if t not in rtopic_slugs:
-                print(f"[build] FATAL: sw {sw['name']} has unknown topic {t}", file=sys.stderr)
-                return 2
-        for mt in meths:
-            if mt not in method_slugs:
-                print(f"[build] FATAL: sw {sw['name']} has unknown method {mt}", file=sys.stderr)
-                return 2
-        nodes.append({
-            "id": f"sw-{sw['name']}",
-            "type": "software",
-            "title": sw["name"],
-            "url": sw["repo"],
-            "docs": sw.get("docs"),
-            "language": sw.get("language"),
-            "description": sw.get("description"),
-            "topics": topics,
-            "methods": meths,
-            "primary_topic": topics[0] if topics else None,
-        })
-    for c in courses:
-        if c["topic"] not in ttopic_slugs:
-            print(f"[build] FATAL: course {c['slug']} has unknown tutorial_topic {c['topic']}",
-                  file=sys.stderr)
-            return 2
-        nodes.append({
-            "id": f"course-{c['slug']}",
-            "type": "course",
-            "title": c["title"],
-            "url": c["url"],
-            "description": c.get("description") or "",
-            "tutorial_topic": c["topic"],
-            "tags": c.get("tags") or [],
-            "primary_topic": c["topic"],
-        })
+        if probe:
+            try:
+                with urllib.request.urlopen(urllib.request.Request(sw["repo"], method="HEAD"), timeout=15):
+                    pass
+            except OSError as exc:
+                print(f"[build] WARN: {sw['name']}: {exc}", file=sys.stderr)
+        node = {k: sw[k] for k in ("category", "group", "docs", "cran", "zenodo", "language", "description",
+                                    "logo", "logo_dark", "topics", "methods") if sw.get(k) or k == "methods"}
+        node.update(id=f"sw-{sw['name']}", type="software", title=sw["name"], url=sw["repo"])
+        if sw["category"] == "R Packages":
+            packages[sw["name"]] = node["id"]
+        nodes.append(node)
 
-    # ---------------- topic / method coverage gates --------------------
-    rtopic_count = defaultdict(int)
-    ttopic_count = defaultdict(int)
-    method_count = defaultdict(int)
-    for n in nodes:
-        if n["type"] in ("publication", "software"):
-            for t in n["topics"]:
-                rtopic_count[t] += 1
-            for mt in n["methods"]:
-                method_count[mt] += 1
-        else:
-            ttopic_count[n["tutorial_topic"]] += 1
+    for field, records in (("topics", topics), ("methods", methods)):
+        valid = unique_index(records, lambda r: r["slug"], field)
+        used = {value for node in nodes for value in node[field]}
+        if used != valid.keys():
+            raise ValueError(f"Unknown or unused {field}: {used ^ valid.keys()}")
 
-    empty_rtopics = [t for t in rtopic_slugs if rtopic_count[t] == 0]
-    empty_methods = [m for m in method_slugs if method_count[m] == 0]
-    if empty_rtopics:
-        print(f"[build] FATAL: research_topics with zero entities: {empty_rtopics}",
-              file=sys.stderr)
-        return 2
-    # tutorial_topics gate skipped — courses are not part of this network.
-    if empty_methods:
-        print(f"[build] FATAL: methods with zero entities: {empty_methods}", file=sys.stderr)
-        return 2
-
-    # ---------------- edges --------------------------------------------
-    edges: list[dict] = []
-    edge_seen: set[tuple[str, str, str]] = set()
-
-    def _add(a: str, b: str, kind: str, weight: float):
-        if a == b:
-            return
-        key = (kind, *sorted((a, b)))
-        if key in edge_seen:
-            return
-        edge_seen.add(key)
-        edges.append({"source": a, "target": b, "kind": kind, "weight": weight})
-
-    # topic-related edges within pubs+sw (same research topic).
-    by_rtopic = defaultdict(list)
-    for n in nodes:
-        if n["type"] in ("publication", "software"):
-            for t in n["topics"]:
-                by_rtopic[t].append(n["id"])
-    for t, ids in by_rtopic.items():
-        for i in range(len(ids)):
-            for j in range(i + 1, len(ids)):
-                _add(ids[i], ids[j], "topic-related", 1.0)
-
-    # topic-related within courses (same tutorial_topic).
-    # 569 courses → naive O(n²) per topic is too dense; cap to 6 nearest neighbours
-    # via a sliding window over alphabetical order to keep components connected
-    # without saturating. Layout will pull rest in via compound nodes (Phase 3).
-    by_ttopic = defaultdict(list)
-    for n in nodes:
-        if n["type"] == "course":
-            by_ttopic[n["tutorial_topic"]].append(n["id"])
-    for ids in by_ttopic.values():
-        ids = sorted(ids)
-        for i, a in enumerate(ids):
-            for b in ids[i + 1: i + 4]:
-                _add(a, b, "topic-related", 1.0)
-
-    # shared-tags / shared-methods within pubs+sw.
-    pub_sw = [n for n in nodes if n["type"] in ("publication", "software")]
-    for i in range(len(pub_sw)):
-        a = pub_sw[i]
-        a_methods = set(a["methods"])
-        a_topics = set(a["topics"])
-        for j in range(i + 1, len(pub_sw)):
-            b = pub_sw[j]
-            shared_m = a_methods & set(b["methods"])
-            shared_t = a_topics & set(b["topics"])
-            if shared_m or len(shared_t) >= 2:
-                w = float(min(5, len(shared_m) * 2 + len(shared_t)))
-                _add(a["id"], b["id"], "shared-tags", w)
-
-    # cross-domain edges via methods → tutorial_topics.
-    # For each pub/sw with method M, find the courses in tutorial_topics(M).
-    # Cap at 3 strongest course matches per publication/software.
-    # "strongest" = course shares the most tags (or method-relevant words);
-    # absent rich tags, pick by tutorial_topic match count.
-    courses_by_ttopic = defaultdict(list)
-    for n in nodes:
-        if n["type"] == "course":
-            courses_by_ttopic[n["tutorial_topic"]].append(n)
-
-    for n in pub_sw:
-        cap = 3
-        cands: list[tuple[float, str, str]] = []
-        for mt in n["methods"]:
-            for tt in method_to_ttopics.get(mt, []):
-                for c in courses_by_ttopic.get(tt, []):
-                    score = 1.0
-                    title_lower = c["title"].lower()
-                    for tag_word in mt.replace("-", " ").split():
-                        if len(tag_word) > 4 and tag_word in title_lower:
-                            score += 1.0
-                    cands.append((score, n["id"], c["id"]))
-        cands.sort(reverse=True)
-        used = set()
-        added = 0
-        for score, a, b in cands:
-            if b in used:
-                continue
-            used.add(b)
-            _add(a, b, "shared-tags", min(5.0, score + 1.0))
-            added += 1
-            if added >= cap:
-                break
-
-    # CI gate 6: ≥80% of nodes connected.
-    connected = set()
-    for e in edges:
-        connected.add(e["source"])
-        connected.add(e["target"])
-    coverage = len(connected) / len(nodes) if nodes else 0.0
-    if coverage < 0.80:
-        print(f"[build] FATAL: edge coverage {coverage:.1%} < 80% "
-              f"({len(connected)}/{len(nodes)})", file=sys.stderr)
-        return 2
-
-    # ---------------- output -------------------------------------------
-    out = {
-        "schema_version": 1,
-        "topics": {
-            "research": research_topics,
-            "tutorial": tutorial_topics,
-        },
-        "methods": methods,
-        "nodes": nodes,
-        "edges": edges,
-        "stats": {
-            "nodes_total": len(nodes),
-            "publications": sum(1 for n in nodes if n["type"] == "publication"),
-            "software": sum(1 for n in nodes if n["type"] == "software"),
-            "courses": sum(1 for n in nodes if n["type"] == "course"),
-            "edges_total": len(edges),
-            "edges_shared_tags": sum(1 for e in edges if e["kind"] == "shared-tags"),
-            "edges_topic_related": sum(1 for e in edges if e["kind"] == "topic-related"),
-            "edges_used_in": sum(1 for e in edges if e["kind"] == "used-in"),
-            "coverage": round(coverage, 4),
-        },
+    edges = package_links(load_yaml(data / "package_publications.yml"), packages, by_doi)
+    stats = {
+        "nodes_total": len(nodes), "publications": len(nodes) - len(software),
+        "dois": len(by_doi), "software": len(software), "packages": len(packages),
+        "edges_total": len(edges),
+        "linked_packages": len({e["target"] for e in edges}),
+        "linked_publications": len({e["source"] for e in edges}),
     }
-    out_path = repo / "static" / "overview" / "graph.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps(out["stats"], indent=2), file=sys.stderr)
-    return 0
+    return {"schema_version": 2, "nodes": nodes, "edges": edges, "stats": stats,
+            "topics": {"research": topics}, "methods": methods}
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    root = Path(__file__).resolve().parents[1]
+    graph = build_graph(root, "--probe-net" in sys.argv)
+    path = root / "static" / "overview" / "graph.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(graph, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(graph["stats"], indent=2))

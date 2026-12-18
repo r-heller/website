@@ -1,16 +1,70 @@
 # Per-publication topic + method assignments, keyed by DOI.
-# Order is the same as content/publications.md (newest first).
+# Source order is determined by content/publications.md.
+# The three supplemented author lists and the comment title follow Crossref DOI metadata.
+# group_with keeps reviewed editions in one result, with separate citations.
 # Every DOI in publications.md MUST appear here — CI gate enforces this.
-- doi: 10.1016/j.jot.2026.101219
+- doi: 10.21203/rs.3.rs-11790408/v1
+  topics: [immuno-oncology-haematology, molecular-and-imaging-tools]
+  methods: [single-cell-spatial-analysis, targeted-sequencing, image-segmentation]
+- doi: 10.48701/opus4-1012
+  topics: [orthopaedic-trauma-care]
+  methods: []
+- doi: 10.48701/opus4-1011
+  topics: [orthopaedic-trauma-care, molecular-and-imaging-tools]
+  methods: []
+- doi: 10.48701/opus4-1010
+  topics: [orthopaedic-trauma-care]
+  methods: []
+- doi: 10.3205/26dkou618
+  topics: [trauma-spinal-cord-injury, trace-element-biology]
+  methods: [time-resolved-biomarker-dynamics]
+- doi: 10.3205/26dkou404
+  topics: [trauma-spinal-cord-injury, trace-element-biology]
+  methods: [time-resolved-biomarker-dynamics, logistic-regression, roc-and-biomarker-validation]
+- doi: 10.3390/cancers18203281
+  topics: [immuno-oncology-haematology]
+  methods: [logistic-regression, cox-regression, image-segmentation]
+- doi: 10.1182/bloodadvances.2026020033
+  topics: [complement-and-inflammation, molecular-and-imaging-tools]
+  methods: [histology]
+- doi: 10.13140/rg.2.2.26033.08806
+  topics: [orthopaedic-trauma-care]
+  methods: []
+- doi: 10.1016/j.rcot.2023.06.015
+  group_with: 10.1016/j.otsr.2023.103653
+  topics: [orthopaedic-trauma-care]
+  methods: []
+- doi: 10.3205/21dkou028
+  topics: [bone-regeneration-non-union]
+  methods: [fracture-imaging]
+- doi: 10.3205/19dkou460
+  group_with: 10.1016/j.jtemb.2018.10.006
+  topics: [trauma-spinal-cord-injury, trace-element-biology]
+  methods: []
+- doi: 10.3205/19dkou454
   topics: [trauma-spinal-cord-injury]
   methods: []
+- doi: 10.3205/19dkou615
+  topics: [trauma-spinal-cord-injury]
+  methods: [time-resolved-biomarker-dynamics]
+- doi: 10.3205/17dkou602
+  group_with: 10.1038/sc.2017.69
+  topics: [trauma-spinal-cord-injury]
+  methods: [time-resolved-biomarker-dynamics]
+- doi: 10.3205/16dkou747
+  topics: [trauma-spinal-cord-injury]
+  methods: [time-resolved-biomarker-dynamics]
+- doi: 10.1016/j.jot.2026.101219
+  topics: [trauma-spinal-cord-injury]
+  methods: [histology, gait-analysis, logistic-regression, roc-and-biomarker-validation]
 - doi: 10.21203/rs.3.rs-10029339/v1
   topics: [trauma-spinal-cord-injury, trace-element-biology]
   methods: []
 - doi: 10.1016/s1556-0864(25)00297-7
   topics: [immuno-oncology-haematology]
-  methods: [single-cell-spatial-analysis]
+  methods: [single-cell-spatial-analysis, targeted-sequencing, rna-seq-differential-expression]
 - doi: 10.1016/j.bas.2024.103437
+  status: Conference abstract
   topics: [trauma-spinal-cord-injury, molecular-and-imaging-tools]
   methods: [hyperspectral-imaging]
 - doi: 10.1055/s-0040-1717625
@@ -18,55 +72,59 @@
   methods: []
 - doi: 10.3390/cancers18071087
   topics: [immuno-oncology-haematology]
-  methods: []
+  methods: [targeted-sequencing, histology]
 - doi: 10.7150/thno.123815
   topics: [trauma-spinal-cord-injury]
-  methods: [time-resolved-biomarker-dynamics]
+  methods: [time-resolved-biomarker-dynamics, rna-seq-differential-expression, gait-analysis, histology, dimensionality-reduction]
 - doi: 10.3390/nu17030496
   topics: [trauma-spinal-cord-injury, trace-element-biology]
-  methods: [time-resolved-biomarker-dynamics, roc-and-biomarker-validation]
+  methods: [time-resolved-biomarker-dynamics, roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1016/j.jtemb.2024.127441
   topics: [trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [dimensionality-reduction]
 - doi: 10.1136/military-2023-002453
   topics: [orthopaedic-trauma-care]
-  methods: []
+  methods: [ultrasound]
 - doi: 10.1177/23779608241229507
   topics: [trauma-spinal-cord-injury]
   methods: []
 - doi: 10.3390/molecules29112466
+  display_title: "Comment on Ambra et al. Could Selenium Supplementation Prevent COVID-19? A Comprehensive Review of Available Studies. Molecules 2023, 28, 4130"
+  status: Comment
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [meta-analysis]
+  methods: [evidence-review]
 - doi: 10.1136/bmjmilitary-2021-001821
+  status: Editorial
   topics: [orthopaedic-trauma-care]
-  methods: []
+  methods: [ultrasound]
 - doi: 10.1016/j.heliyon.2023.e20919
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [rank-tests]
 - doi: 10.1016/j.otsr.2023.103653
+  status: Editorial
   topics: [orthopaedic-trauma-care]
   methods: []
 - doi: 10.1016/j.joca.2023.07.013
   topics: [bone-regeneration-non-union]
-  methods: []
+  methods: [histology]
 - doi: 10.3389/fimmu.2022.906551
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [rank-tests]
 - doi: 10.1016/j.redox.2022.102242
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [logistic-regression]
+  methods: [rank-tests]
 - doi: 10.3389/fimmu.2022.1022673
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [logistic-regression, roc-and-biomarker-validation]
+  methods: [logistic-regression, roc-and-biomarker-validation, dimensionality-reduction]
 - doi: 10.3390/nu14071407
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [logistic-regression, roc-and-biomarker-validation]
+  methods: [rank-tests]
 - doi: 10.3389/fnins.2021.680240
   topics: [trauma-spinal-cord-injury, trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [rank-tests]
 - doi: 10.1093/brain/awab203
   topics: [trauma-spinal-cord-injury]
-  methods: [time-resolved-biomarker-dynamics, mixed-effects-models]
+  methods: [time-resolved-biomarker-dynamics]
 - doi: 10.3390/nu13020619
   topics: [trace-element-biology]
   methods: [roc-and-biomarker-validation]
@@ -75,29 +133,32 @@
   methods: [time-resolved-biomarker-dynamics]
 - doi: 10.3390/jcm10245977
   topics: [trauma-spinal-cord-injury]
-  methods: [logistic-regression]
+  methods: [logistic-regression, roc-and-biomarker-validation]
 - doi: 10.3390/biomedicines9111714
   topics: [covid-19-vaccination-response]
-  methods: [logistic-regression]
+  methods: [rank-tests]
 - doi: 10.3390/nu13061898
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [cox-regression]
+  methods: [roc-and-biomarker-validation]
 - doi: 10.2147/jir.s297329
   topics: [bone-regeneration-non-union]
-  methods: []
+  methods: [ultrasound, logistic-regression, roc-and-biomarker-validation]
 - doi: 10.3390/antiox9050421
   topics: [trauma-spinal-cord-injury, trace-element-biology]
-  methods: [time-resolved-biomarker-dynamics]
+  methods: [time-resolved-biomarker-dynamics, roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1016/j.jor.2019.08.018
   topics: [bone-regeneration-non-union]
-  methods: [mixed-effects-models]
+  methods: [time-resolved-biomarker-dynamics]
 - doi: 10.3390/nu12123599
   topics: [trace-element-biology]
-  methods: []
+  methods: [roc-and-biomarker-validation]
 - doi: 10.1016/j.otsr.2020.03.006
+  status: Editorial
   topics: [orthopaedic-trauma-care]
   methods: []
 - doi: 10.1016/j.rcot.2020.03.020
+  group_with: 10.1016/j.otsr.2020.03.006
+  status: French edition
   topics: [orthopaedic-trauma-care]
   methods: []
 - doi: 10.1016/j.redox.2020.101764
@@ -108,10 +169,10 @@
   methods: []
 - doi: 10.3390/nu12072098
   topics: [covid-19-vaccination-response, trace-element-biology]
-  methods: [logistic-regression]
+  methods: [logistic-regression, roc-and-biomarker-validation]
 - doi: 10.1016/j.jtemb.2019.126415
   topics: [trauma-spinal-cord-injury, trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1007/s00104-019-01091-9
   topics: [orthopaedic-trauma-care]
   methods: [machine-learning-classification]
@@ -119,14 +180,20 @@
   topics: [orthopaedic-trauma-care]
   methods: []
 - doi: 10.1201/9780429423482-83
+  group_with: 10.1016/j.jtemb.2018.10.006
+  status: Book chapter
+  display_authors: R. Heller, T. Bock, P. Haubruck, J. Seelig, L. Schomburg, P. A. Grützner, B. Biglari, A. Moghaddam.
   topics: [trauma-spinal-cord-injury, trace-element-biology]
   methods: []
 - doi: 10.1201/9780429423482-87
+  status: Book chapter
+  display_authors: J. Seelig, R. Heller, J. Hackler, L. Schomburg, A. Moghaddam, B. Biglari.
   topics: [trauma-spinal-cord-injury, trace-element-biology]
   methods: [roc-and-biomarker-validation]
 - doi: 10.1016/j.jtemb.2018.10.006
+  display_authors: R. Heller, Julian Seelig, Tobias Bock, Patrick Haubruck, Paul Alfred Grützner, Lutz Schomburg, Arash Moghaddam, Bahram Biglari.
   topics: [trauma-spinal-cord-injury, trace-element-biology]
-  methods: [roc-and-biomarker-validation]
+  methods: [roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1016/j.injury.2019.06.018
   topics: [bone-regeneration-non-union]
   methods: []
@@ -135,17 +202,18 @@
   methods: [time-resolved-biomarker-dynamics]
 - doi: 10.1186/s13018-018-0961-4
   topics: [bone-regeneration-non-union]
-  methods: [roc-and-biomarker-validation]
+  methods: [roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1371/journal.pone.0196051
   topics: [bone-regeneration-non-union]
-  methods: []
+  methods: [logistic-regression]
 - doi: 10.3390/diagnostics8030055
   topics: [bone-regeneration-non-union]
-  methods: [roc-and-biomarker-validation]
+  methods: [roc-and-biomarker-validation, logistic-regression, ultrasound]
 - doi: 10.1016/j.injury.2018.07.015
   topics: [bone-regeneration-non-union]
   methods: [roc-and-biomarker-validation]
 - doi: 10.1016/j.clml.2018.07.275
+  status: Conference abstract
   topics: [immuno-oncology-haematology]
   methods: []
 - doi: 10.1186/s13063-018-2681-9
@@ -153,7 +221,7 @@
   methods: [clinical-trial-design]
 - doi: 10.1002/jbm.a.36377
   topics: [bone-regeneration-non-union]
-  methods: []
+  methods: [histology]
 - doi: 10.1089/neu.2015.4294
   topics: [trauma-spinal-cord-injury]
   methods: [time-resolved-biomarker-dynamics]
@@ -168,7 +236,8 @@
   methods: []
 - doi: 10.1371/journal.pone.0159764
   topics: [trauma-spinal-cord-injury]
-  methods: [time-resolved-biomarker-dynamics]
+  methods: [time-resolved-biomarker-dynamics, roc-and-biomarker-validation, logistic-regression]
 - doi: 10.1016/S0020-1383(16)30580-0
+  status: Conference abstract
   topics: [trauma-spinal-cord-injury]
   methods: [roc-and-biomarker-validation]

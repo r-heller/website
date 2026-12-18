@@ -1,0 +1,55 @@
+{{ define "content" }}
+<section class="container ov-container">
+  <header class="ov-title">
+    <h1 class="title">{{ .Title }}</h1>
+    <nav aria-label="Contributions">{{ .Content }}</nav>
+  </header>
+  <div id="ov-app" class="ov-explorer">
+    <div class="ov-tools">
+      <input id="ov-search" type="search" aria-label="Search" placeholder="Title, package, author, method or DOI" disabled>
+      <button id="ov-toggle" type="button" aria-expanded="false" aria-controls="ov-filters" disabled>Filters</button>
+      <button id="ov-reset" type="button" disabled>Reset all</button>
+    </div>
+    <div id="ov-filters" hidden></div>
+    <div id="ov-views" role="tablist" aria-label="Explore the catalogue"></div>
+    <p id="ov-results-status" role="status">Loading entries…</p>
+    <section id="ov-atlas" role="tabpanel" aria-labelledby="ov-tab-network" hidden>
+      <div class="ov-key">
+        <span id="ov-papers"></span>
+        <span id="ov-packages"></span>
+        <span class="ov-method">Method</span>
+        <span class="ov-context">Context</span>
+        <div class="ov-zoom">
+          <button type="button" id="ov-minus" aria-label="Zoom out">−</button>
+          <button type="button" id="ov-fit" aria-label="Fit network to screen">Fit</button>
+          <button type="button" id="ov-plus" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div id="ov-viewport">
+        <div id="ov-plot" role="group" aria-label="Connected publications and R packages. Use arrow keys to navigate, then Enter to explore.">
+          <svg id="ov-edges" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div id="ov-tip" role="tooltip" hidden></div>
+      <div id="ov-fields" role="group" aria-label="Highlight publications by main research field"></div>
+      <p class="ov-note">Connections indicate shared methods or research questions. They do not confirm software use.</p>
+    </section>
+    <section id="ov-map" role="tabpanel" aria-labelledby="ov-tab-connections" hidden>
+      <div class="ov-map-nav">
+        <div id="ov-sequence"></div>
+        <div id="ov-neighbours" role="group" aria-label="Show connections"></div>
+      </div>
+      <div class="ov-network">
+        <div id="ov-source"></div>
+        <svg id="ov-lines" aria-hidden="true"></svg>
+        <div id="ov-targets"></div>
+      </div>
+      <div id="ov-pager"></div>
+      <p class="ov-note" id="ov-totals"></p>
+    </section>
+    <section id="ov-list" role="tabpanel" hidden><ul id="ov-results"></ul></section>
+    <noscript>Enable JavaScript for the interactive view, or use the publication and software links above.</noscript>
+  </div>
+</section>
+<script type="module" src="{{ "js/overview/main.js" | relURL }}?v=5"></script>
+{{ end }}

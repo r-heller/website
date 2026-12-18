@@ -17,7 +17,7 @@
   label: Time-resolved biomarker analysis
   tutorial_topics: [time-series, clinical-biostatistics]
 - slug: rna-seq-differential-expression
-  label: RNA-seq differential expression
+  label: RNA sequencing & gene expression
   tutorial_topics: [bioinformatics]
 - slug: single-cell-spatial-analysis
   label: Single-cell & spatial omics
@@ -37,9 +37,20 @@
 - slug: clinical-trial-design
   label: Clinical trial / RCT design
   tutorial_topics: [sample-size, experimental-design]
-- slug: meta-analysis
-  label: Meta-analysis
-  tutorial_topics: [meta-analysis]
 - slug: machine-learning-classification
   label: ML classification (clinical)
   tutorial_topics: [machine-learning]
+- slug: gait-analysis
+  label: Gait analysis
+- slug: histology
+  label: Histology & tissue microscopy
+- slug: ultrasound
+  label: Ultrasound
+- slug: fracture-imaging
+  label: Fracture imaging
+- slug: targeted-sequencing
+  label: Targeted sequencing
+- slug: evidence-review
+  label: Evidence review
+- slug: rank-tests
+  label: Rank-based group comparisons

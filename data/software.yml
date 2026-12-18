@@ -1,29 +1,29 @@
-# Shared software catalogue for r-heller and CTTIR, reconciled 2026-11-09.
+# Shared public software catalogue, reconciled 2026-12-18.
 - name: "hyperloom"
   status: "usable"
   category: "R Packages"
   group: "Spectral imaging"
   description: "Suite package for CTTIR hyperspectral imaging, bringing together hyperspectR, hyperspectaculR, cuvis.r and tivis.r."
-  docs: "https://github.com/CTTIR/hyperloom"
+  docs: "https://cttir.github.io/hyperloom/"
   logo: "/website/images/hex/hyperloom.svg"
   logo_dark: "/website/images/hex/hyperloom-dark.svg"
   repo: "https://github.com/CTTIR/hyperloom"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "phenoloom"
   status: "usable"
   category: "R Packages"
   group: "Spatial biology"
   description: "Suite package for CTTIR spatial biology, bringing together segmantR, cellspecR, gatekeepR and phenoscapR."
-  docs: "https://github.com/CTTIR/phenoloom"
+  docs: ""
   logo: "/website/images/hex/phenoloom.svg"
   logo_dark: "/website/images/hex/phenoloom-dark.svg"
   repo: "https://github.com/CTTIR/phenoloom"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["single-cell-spatial-analysis"]
 
 - name: "hexmakR"
   repo: "https://github.com/CTTIR/hexmakR"
@@ -109,7 +109,7 @@
   language: "R"
   description: "Unified R platform for molecular pathology data — parses NGS files (VCF, BAM, FASTQ), XML/PDF reports, and clinical data into a queryable database with an interactive Shiny app."
   topics: ["molecular-and-imaging-tools"]
-  methods: ["cox-regression", "machine-learning-classification"]
+  methods: ["cox-regression", "machine-learning-classification", "targeted-sequencing"]
   status: "usable"
   category: "R Packages"
   group: "Clinical science"
@@ -122,7 +122,7 @@
   language: "R"
   description: "Cell segmentation, annotation and mask correction for histology and multiplexed tissue imaging with human-in-the-loop training — classical methods plus Cellpose, StarDist, and Mesmer."
   topics: ["molecular-and-imaging-tools"]
-  methods: ["image-segmentation"]
+  methods: ["image-segmentation", "histology"]
   status: "usable"
   category: "R Packages"
   group: "Spatial biology"
@@ -155,84 +155,6 @@
   logo: "/website/images/hex/hyperspectR.svg"
   logo_dark: "/website/images/hex/hyperspectR-dark.svg"
 
-- name: "gambitR"
-  repo: "https://github.com/r-heller/gambitR"
-  docs: "https://r-heller.github.io/gambitR/"
-  language: "R"
-  description: "Chess move generation, position analysis, game simulation and interactive Shiny study tools, with optional UCI engine integration."
-  topics: ["games-and-simulation"]
-  methods: []
-  status: "draft"
-  category: "Games & simulation"
-  group: "Games & simulation"
-  logo: "/website/images/hex/gambitR.svg"
-  logo_dark: "/website/images/hex/gambitR-dark.svg"
-
-- name: "gambitR3D"
-  repo: "https://github.com/r-heller/gambitR3D"
-  docs: ""
-  language: "R"
-  description: "Experimental multilevel chess with a rules engine, synchronised 2D and 3D views, game analysis and coaching tools."
-  topics: ["games-and-simulation"]
-  methods: []
-  status: "draft"
-  category: "Games & simulation"
-  group: "Games & simulation"
-  logo: "/website/images/hex/gambitR3D.svg"
-  logo_dark: "/website/images/hex/gambitR3D-dark.svg"
-
-- name: "skatR"
-  repo: "https://github.com/r-heller/skatR"
-  docs: "https://r-heller.github.io/skatR/"
-  language: "R"
-  description: "Skat card-play and scoring tools, bidding values, simulated opponents and deal analysis."
-  topics: ["games-and-simulation"]
-  methods: []
-  status: "draft"
-  category: "Games & simulation"
-  group: "Games & simulation"
-  logo: "/website/images/hex/skatR.svg"
-  logo_dark: "/website/images/hex/skatR-dark.svg"
-
-- name: "tesseractR"
-  repo: "https://github.com/r-heller/tesseractR"
-  docs: "https://r-heller.github.io/tesseractR/"
-  language: "R"
-  description: "Four-dimensional tic-tac-toe with a game engine, heuristic opponent, hypercube visualisation and Shiny interface."
-  topics: ["games-and-simulation"]
-  methods: []
-  status: "draft"
-  category: "Games & simulation"
-  group: "Games & simulation"
-  logo: "/website/images/hex/tesseractR.svg"
-  logo_dark: "/website/images/hex/tesseractR-dark.svg"
-
-- name: "multixoR"
-  repo: "https://github.com/r-heller/multixoR"
-  docs: "https://r-heller.github.io/multixoR/"
-  language: "R"
-  description: "Multiverse tic-tac-toe on a spatial cube with branching timelines and cross-axis win detection."
-  topics: ["games-and-simulation"]
-  methods: []
-  status: "draft"
-  category: "Games & simulation"
-  group: "Games & simulation"
-  logo: "/website/images/hex/multixoR.svg"
-  logo_dark: "/website/images/hex/multixoR-dark.svg"
-
-- name: "synesthR"
-  repo: "https://github.com/r-heller/synesthR"
-  docs: "https://r-heller.github.io/synesthR/"
-  language: "R"
-  description: "Linguistic features mapped to coordinated images and music, with shared palettes and a media interchange format."
-  topics: ["creative-computing"]
-  methods: []
-  status: "draft"
-  category: "Creative computing"
-  group: "Creative computing"
-  logo: "/website/images/hex/synesthR.svg"
-  logo_dark: "/website/images/hex/synesthR-dark.svg"
-
 - name: "foldbenchR"
   repo: "https://github.com/r-heller/foldbenchR"
   docs: ""
@@ -250,7 +172,7 @@
   repo: "https://github.com/CTTIR/equilibria"
   docs: "https://cttir.github.io/equilibria/"
   language: "R"
-  description: "#equilibria: a course-style teaching site on game theory, decision-making and simulation in R, with more than 240 pages in 32 topic areas and an interactive Nash-equilibrium explorer."
+  description: "A teaching site on game theory, decision-making and simulation in R, with more than 240 pages in 32 topic areas and an interactive Nash-equilibrium explorer."
   topics: ["games-and-simulation"]
   methods: []
   status: "draft"
@@ -281,7 +203,7 @@
   repo: "https://github.com/CTTIR/cuvis.r"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "hyperannotatR"
   status: "usable"
@@ -294,7 +216,7 @@
   repo: "https://github.com/CTTIR/hyperannotatR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "hyperspectaculR"
   status: "usable"
@@ -307,7 +229,7 @@
   repo: "https://github.com/CTTIR/hyperspectaculR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "libscanR"
   status: "usable"
@@ -333,20 +255,20 @@
   repo: "https://github.com/CTTIR/tivis.r"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "hypermodR"
   status: "draft"
   category: "R Packages"
   group: "Spectral imaging"
   description: "Hyperspectral modelling and validation — proposed interpretable and black-box workflows, image and video interoperability, optional model backends and a Shiny workbench."
-  docs: "https://github.com/CTTIR/hypermodR"
+  docs: "https://cttir.github.io/hypermodR/"
   logo: "/website/images/hex/hypermodR.svg"
   logo_dark: "/website/images/hex/hypermodR-dark.svg"
   repo: "https://github.com/CTTIR/hypermodR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["hyperspectral-imaging"]
 
 - name: "harbouR"
   status: "usable"
@@ -380,25 +302,13 @@
   group: "Molecular data"
   description: "Pure-R parser for the binary .Q-View project file format used in chemiluminescent multiplex ELISA plate imaging and quantification."
   docs: "https://cttir.github.io/qviewparsR/"
+  cran: "https://doi.org/10.32614/CRAN.package.qviewparsR"
   zenodo: "https://doi.org/10.5281/zenodo.21395352"
   logo: "/website/images/hex/qviewparsR.svg"
   logo_dark: "/website/images/hex/qviewparsR-dark.svg"
   repo: "https://github.com/CTTIR/qviewparsR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
-
-- name: "dynasimR"
-  status: "usable"
-  category: "R Packages"
-  group: "Systems & simulation"
-  description: "Domain-neutral analysis and visualisation layer for discrete-event, agent-based, and node-actor simulation outputs."
-  docs: "https://cttir.github.io/dynasimR/"
-  logo: "/website/images/hex/dynasimR.svg"
-  logo_dark: "/website/images/hex/dynasimR-dark.svg"
-  repo: "https://github.com/CTTIR/dynasimR"
-  language: "R"
-  topics: ["biostatistics-research-methods"]
   methods: []
 
 - name: "scimapR"
@@ -492,39 +402,39 @@
   category: "R Packages"
   group: "Spatial biology"
   description: "Experimental package for calibrated histology burden measurements, traceable review, reporting and Shiny exploration of saved results; native whole-slide inference and portable DNN training are not yet qualified end to end."
-  docs: ""
+  docs: "https://cttir.github.io/bloodspottR/"
   logo: "/website/images/hex/bloodspottR.svg"
   logo_dark: "/website/images/hex/bloodspottR-dark.svg"
   repo: "https://github.com/CTTIR/bloodspottR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["histology"]
 
 - name: "cellspecR"
   status: "usable"
   category: "R Packages"
   group: "Spatial biology"
   description: "1.0.0 release candidate defining the cellspec table contract for segmented cells: import, validation, signal policies and integrity-checked exchange. External fixture comparisons and CRAN submission remain pending."
-  docs: ""
+  docs: "https://cttir.github.io/cellspecR/"
   logo: "/website/images/hex/cellspecR.svg"
   logo_dark: "/website/images/hex/cellspecR-dark.svg"
   repo: "https://github.com/CTTIR/cellspecR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["single-cell-spatial-analysis"]
 
 - name: "gatekeepR"
   status: "usable"
   category: "R Packages"
   group: "Spatial biology"
   description: "1.0.0 release candidate for marker callability, thresholds, phenotype classification and Shiny review, with immutable snapshots and verifiable exports; preparation for first CRAN submission is ongoing."
-  docs: ""
+  docs: "https://cttir.github.io/gatekeepR/"
   logo: "/website/images/hex/gatekeepR.svg"
   logo_dark: "/website/images/hex/gatekeepR-dark.svg"
   repo: "https://github.com/CTTIR/gatekeepR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["single-cell-spatial-analysis"]
 
 - name: "mssrscopR"
   status: "usable"
@@ -544,7 +454,7 @@
   category: "R Packages"
   group: "Consensus & ideation"
   description: "Development R/Shiny application for classroom brainwriting, with timed rounds, QR-code participation, SQLite persistence, mobile reconnect support and German, English and French interfaces."
-  docs: ""
+  docs: "https://cttir.github.io/brainwritR/"
   logo: "/website/images/hex/brainwritR.svg"
   logo_dark: "/website/images/hex/brainwritR-dark.svg"
   repo: "https://github.com/CTTIR/brainwritR"
@@ -557,26 +467,26 @@
   category: "R Packages"
   group: "Spatial biology"
   description: "Experimental R foundations for a planned QuPath interface: protocol helpers, synthetic contract fixtures and pinned external-method execution. Live bridge, interactive app and workflow engine remain planned."
-  docs: ""
+  docs: "https://cttir.github.io/qupflowR/"
   logo: "/website/images/hex/qupflowR.svg"
   logo_dark: "/website/images/hex/qupflowR-dark.svg"
   repo: "https://github.com/CTTIR/qupflowR"
   language: "R"
   topics: ["molecular-and-imaging-tools"]
-  methods: []
+  methods: ["histology"]
 
 - name: "inferguidR"
   status: "draft"
   category: "R Packages"
   group: "Statistical inference"
   description: "Guided inference, power analysis and diagnostic accuracy, with explicit assumptions, typed results, reproducible exports and a Shiny workbench."
-  docs: "https://github.com/CTTIR/inferguidR"
+  docs: "https://cttir.github.io/inferguidR/"
   logo: "/website/images/hex/inferguidR.svg"
   logo_dark: "/website/images/hex/inferguidR-dark.svg"
   repo: "https://github.com/CTTIR/inferguidR"
   language: "R"
   topics: ["biostatistics-research-methods"]
-  methods: []
+  methods: ["roc-and-biomarker-validation"]
 
 - name: "infercalcR"
   status: "draft"
@@ -589,7 +499,7 @@
   repo: "https://github.com/CTTIR/infercalcR"
   language: "R"
   topics: ["biostatistics-research-methods"]
-  methods: []
+  methods: ["roc-and-biomarker-validation", "mixed-effects-models", "rank-tests"]
 
 - name: "infereportR"
   status: "draft"
@@ -609,62 +519,23 @@
   category: "R Packages"
   group: "Dimension reduction & visualisation"
   description: "Experimental self-organising representations with bounded updates."
-  docs: "https://github.com/CTTIR/sorenR"
+  docs: ""
   logo: "/website/images/hex/sorenR.svg"
   logo_dark: "/website/images/hex/sorenR-dark.svg"
   repo: "https://github.com/CTTIR/sorenR"
   language: "R"
   topics: ["biostatistics-research-methods"]
-  methods: []
-
-- name: "sandtablR"
-  status: "draft"
-  category: "R Packages"
-  group: "Systems & simulation"
-  description: "Synthetic patient-flow simulation, decision-path analysis and model comparison, with an interactive Shiny workbench."
-  docs: "https://github.com/CTTIR/sandtablR"
-  logo: "/website/images/hex/sandtablR.svg"
-  logo_dark: "/website/images/hex/sandtablR-dark.svg"
-  repo: "https://github.com/CTTIR/sandtablR"
-  language: "R"
-  topics: ["biostatistics-research-methods"]
-  methods: []
-
-- name: "shieldR"
-  status: "draft"
-  category: "R Packages"
-  group: "Systems & simulation"
-  description: "Abstract logistics-chain simulation with time-varying item specifications and dynamic disruptions, with reproducible policy comparisons and a Shiny workbench."
-  docs: "https://github.com/CTTIR/shieldR"
-  logo: "/website/images/hex/shieldR.svg"
-  logo_dark: "/website/images/hex/shieldR-dark.svg"
-  repo: "https://github.com/CTTIR/shieldR"
-  language: "R"
-  topics: ["biostatistics-research-methods"]
-  methods: []
+  methods: ["dimensionality-reduction"]
 
 - name: "cttiR"
   status: "draft"
   category: "R Packages"
   group: "CTTIR core"
   description: "Structured research-project creation, versioned workflow selection and reproducible analysis scaffolding; development software with explicit validation gates."
-  docs: "https://github.com/CTTIR/cttiR"
+  docs: ""
   logo: "/website/images/hex/cttiR.svg"
   logo_dark: "/website/images/hex/cttiR-dark.svg"
   repo: "https://github.com/CTTIR/cttiR"
-  language: "R"
-  topics: ["biostatistics-research-methods"]
-  methods: []
-
-- name: "researchR"
-  status: "draft"
-  category: "R Packages"
-  group: "Evidence & discovery"
-  description: "R client for literature and signal surveillance through a separately deployed server; retrieves records and manages surveillance questions."
-  docs: "https://github.com/CTTIR/researchR"
-  logo: "/website/images/hex/researchR.svg"
-  logo_dark: "/website/images/hex/researchR-dark.svg"
-  repo: "https://github.com/CTTIR/researchR"
   language: "R"
   topics: ["biostatistics-research-methods"]
   methods: []
@@ -674,7 +545,7 @@
   category: "R Packages"
   group: "Consensus & ideation"
   description: "Delphi-study platform with R analysis packages, a multilingual Shiny interface and PostgreSQL workflows; synthetic development examples, not a production deployment."
-  docs: "https://github.com/CTTIR/delphyR"
+  docs: "https://cttir.github.io/delphyR/"
   logo: "/website/images/hex/delphyr.svg"
   logo_dark: "/website/images/hex/delphyr-dark.svg"
   repo: "https://github.com/CTTIR/delphyR"
@@ -771,3 +642,105 @@
   topics: ["biostatistics-research-methods"]
   methods: []
 
+- name: "hypervideoR"
+  status: "usable"
+  category: "R Packages"
+  group: "Spectral imaging"
+  description: "Inspect time series of hyperspectral images, track missing frames and compare regions across registered scans."
+  docs: "https://cttir.github.io/hypervideoR/"
+  logo: "/website/images/hex/hypervideoR.svg"
+  logo_dark: "/website/images/hex/hypervideoR-dark.svg"
+  repo: "https://github.com/CTTIR/hypervideoR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools"]
+  methods: ["hyperspectral-imaging"]
+
+- name: "revstudR"
+  status: "draft"
+  category: "R Packages"
+  group: "Evidence & discovery"
+  description: "Plan and document literature reviews in R and Shiny, with versioned searches and traceable screening decisions."
+  docs: "https://cttir.github.io/revstudR/"
+  logo: "/website/images/hex/revstudR.svg"
+  repo: "https://github.com/CTTIR/revstudR"
+  language: "R"
+  topics: ["biostatistics-research-methods"]
+  methods: ["evidence-review"]
+
+- name: "gaitR"
+  status: "draft"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Analyse gait cycles, joint motion and force data from motion capture and pose estimation."
+  docs: "https://cttir.github.io/gaitR/"
+  logo: "/website/images/hex/gaitR.svg"
+  logo_dark: "/website/images/hex/gaitR-dark.svg"
+  repo: "https://github.com/CTTIR/gaitR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools", "orthopaedic-trauma-care"]
+  methods: ["gait-analysis"]
+
+- name: "sonographR"
+  status: "draft"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Calibrate and analyse ultrasound images, Doppler recordings and cine loops for trauma and orthopaedic research."
+  docs: "https://cttir.github.io/sonographR/"
+  logo: "/website/images/hex/sonographR.svg"
+  logo_dark: "/website/images/hex/sonographR-dark.svg"
+  repo: "https://github.com/CTTIR/sonographR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools", "orthopaedic-trauma-care"]
+  methods: ["ultrasound"]
+
+- name: "fracimagR"
+  status: "idea"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Classify fractures and measure alignment, fragments, gaps and healing on radiographs and CT scans."
+  docs: "https://cttir.github.io/fracimagR/"
+  logo: "/website/images/hex/fracimagR.svg"
+  logo_dark: "/website/images/hex/fracimagR-dark.svg"
+  repo: "https://github.com/CTTIR/fracimagR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools", "orthopaedic-trauma-care", "bone-regeneration-non-union"]
+  methods: ["fracture-imaging"]
+
+- name: "tbimagR"
+  status: "draft"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Measure lesions, compare follow-up scans and calculate CT scores in traumatic brain injury research."
+  docs: "https://cttir.github.io/tbimagR/"
+  logo: "/website/images/hex/tbimagR.svg"
+  logo_dark: "/website/images/hex/tbimagR-dark.svg"
+  repo: "https://github.com/CTTIR/tbimagR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools"]
+  methods: []
+
+- name: "thoraximagR"
+  status: "draft"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Examine chest CT measurements, lung aeration and rib fracture patterns in thoracic trauma."
+  docs: "https://cttir.github.io/thoraximagR/"
+  logo: "/website/images/hex/thoraximagR.svg"
+  logo_dark: "/website/images/hex/thoraximagR-dark.svg"
+  repo: "https://github.com/CTTIR/thoraximagR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools"]
+  methods: []
+
+- name: "vascimagR"
+  status: "idea"
+  category: "R Packages"
+  group: "Clinical science"
+  description: "Measure vessel geometry and contrast extravasation on CT angiography for vascular injury research."
+  docs: "https://cttir.github.io/vascimagR/"
+  logo: "/website/images/hex/vascimagR.svg"
+  logo_dark: "/website/images/hex/vascimagR-dark.svg"
+  repo: "https://github.com/CTTIR/vascimagR"
+  language: "R"
+  topics: ["molecular-and-imaging-tools"]
+  methods: []

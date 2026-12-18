@@ -1,6 +1,5 @@
 #!/bin/sh
 # Phase 6 CI gate: gzipped JS for /overview/ must stay ≤ 320 KB.
-# Cytoscape + fcose are CDN-hosted and not counted against our budget here.
 set -e
 dir="${1:-public}/js/overview"
 if [ ! -d "$dir" ]; then

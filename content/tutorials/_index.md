@@ -1,13 +1,40 @@
 ---
 title: "Tutorials"
-description: "R tutorials: a knowledge base of runnable statistics and bioinformatics method pages, plus a short tutorial series on this site."
+description: "Explore 1,801 R tutorials in 23 topic areas, including twelve workflows, plus a four-part introduction to statistics."
 ---
 
-## R Tutorials
+## R tutorials
 
-Tutorials on R in general, for anyone working with data and not tied to CTTIR projects: a knowledge base of more than 550 runnable method pages in 16 topic areas, from probability and visualisation to regression, Bayesian inference, survival analysis, machine learning and bioinformatics, with a test-selection decision tree and companion Shiny apps. It is a first point of entry and an in-depth reference at the same time.
+The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,801 method and workflow articles in 23 topic areas**, plus 30 decision guides and 16 Shiny guides. Choose two columns in **Explore relationships** to compare the values on an interactive chart. Select a point to inspect its row, then download the inputs, the results table, the figure and the R script to reproduce the example.
 
-[CTTIR.github.io/tutorials](https://CTTIR.github.io/tutorials/)
+### Start with a question
+
+| What do you want to do? | Where to start |
+|---|---|
+| Choose a test and plan the sample size | [Inference](https://cttir.github.io/tutorials/tutorials/inference/) · [Sample size and power](https://cttir.github.io/tutorials/tutorials/sample-size/) |
+| Check a classifier | [Classification metrics](https://cttir.github.io/tutorials/tutorials/classification-metrics/) |
+| Work with image series or masks | [DICOM imaging](https://cttir.github.io/tutorials/tutorials/dicom-imaging/) · [Spectral imaging](https://cttir.github.io/tutorials/tutorials/spectral-imaging/) · [Spatial image analysis](https://cttir.github.io/tutorials/tutorials/spatial-imaging/) |
+| Follow a project from data to report | [Twelve workflows with 73 runnable steps](https://cttir.github.io/tutorials/workflows.html) |
+| Find compatible R packages for a method | [Compare R packages](https://cttir.github.io/tutorials/methods.html#comparisons) |
+
+[Search all topics](https://cttir.github.io/tutorials/overview.html) or open the [decision guide](https://cttir.github.io/tutorials/decision-tree/).
+
+[Study with a course](https://cttir.github.io/courses/) to work through five sessions on visualisation, PhenoLoom, HyperLoom or DICOM imaging. Course 3 includes a dedicated week on study planning and power.
+
+### Try a comparison
+
+- [Allocate sixteen observations](https://cttir.github.io/tutorials/tutorials/sample-size/inferguidr-boschloo-plotdata-allocation.html) and see why a balanced split can miss the highest power in an exact test.
+- [Inspect a voxel surface](https://cttir.github.io/tutorials/tutorials/dicom-imaging/sonographr-surface-mesh.html) by comparing threshold levels, exposed faces and triangle counts.
+- [Replay a walking sequence](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-animate.html) and check how frame rate affects the measured peak.
+- [Select a group of observations](https://cttir.github.io/tutorials/tutorials/visualisation/linked-brushing.html) and track the same data across two charts.
+- [Match two exact tests](https://cttir.github.io/tutorials/tutorials/inference/infercalcr-boschloo-test.html) by checking how infercalcR and exact2x2 define the group order.
+- [Explore a spectral mixture](https://cttir.github.io/tutorials/tutorials/spectral-imaging/hyperspectr-hs-unmix-nnls.html) with hyperspectR and nnls.
+- [Check a spatial embedding](https://cttir.github.io/tutorials/tutorials/spatial-imaging/phenoscapr-runumap.html) by measuring neighbour retention with phenoscapR and FNN.
+- [Inspect a plotted comparison](https://cttir.github.io/tutorials/tutorials/visualisation/infereportr-statcompare.html) and recalculate the Holm adjustment behind its labels.
+- [Calibrate a synthetic image](https://cttir.github.io/tutorials/tutorials/dicom-imaging/sonographr-sono-image.html) and see how pixel spacing affects area.
+- [Choose a neighbour count](https://cttir.github.io/tutorials/tutorials/spectral-imaging/hypermodr-hm-tune.html) while keeping repeated spectra from the same subject together.
+- [Separate tuning from calibration](https://cttir.github.io/tutorials/tutorials/spectral-imaging/hypermodr-hm-calibrate.html) and check probabilities on new groups.
+- [Compare agreement and kappa](https://cttir.github.io/tutorials/tutorials/meta-analysis/revstudr-rs-vote.html) in a simulation with the same percentage of agreement in every panel.
 
 ## Tutorial series on this site
 

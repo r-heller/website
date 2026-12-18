@@ -14,7 +14,8 @@ class SoftwareMeta(unittest.TestCase):
         text = (ROOT / "data" / "software.yml").read_text(encoding="utf-8")
         linked = text.count('repo: "https://github.com/')
         self.assertEqual(len(repos), linked)
-        self.assertEqual(repos["synesthR"], "r-heller/synesthR")
+        self.assertEqual(repos["foldbenchR"], "r-heller/foldbenchR")
+        self.assertEqual(repos["sonographR"], "CTTIR/sonographR")
         self.assertTrue(all("/" in r and not r.endswith(".git") for r in repos.values()))
 
     def test_snapshot_only_lists_catalogue_entries(self):

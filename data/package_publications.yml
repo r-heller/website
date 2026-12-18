@@ -1,0 +1,159 @@
+# A link means shared methodology or research context, never evidence of use.
+# Each row applies to all listed pairs. Cite the source DOI, including for editions.
+# Revisit the unmatched packages at the end when the bibliography grows.
+
+# Oncology and complement research
+- packages: [infercalcR]
+  dois: [10.3390/cancers18203281]
+  kind: method
+  reason: Comparing rates of severe haematotoxicity between treatment groups.
+- packages: [infereportR]
+  dois: [10.3390/cancers18203281]
+  kind: context
+  reason: Reporting estimates and confidence intervals from the toxicity and survival analyses.
+- packages: [infercalcR]
+  dois: [10.1182/bloodadvances.2026020033]
+  kind: context
+  reason: Comparing changes in inflammatory markers between complement treatment groups.
+
+# Molecular pathology, microscopy and cell biology
+- packages: [bambamR]
+  dois: [10.7150/thno.123815]
+  kind: method
+  reason: Bulk RNA sequencing measures changes in spinal cord gene expression after interleukin-4 treatment.
+- packages: [molpathR]
+  dois: [10.3390/cancers18071087]
+  kind: method
+  reason: Linking targeted tumour sequencing results to pathology findings.
+- packages: [gatekeepR]
+  dois: [10.7150/thno.123815]
+  kind: context
+  reason: Classifying immune cell phenotypes from combinations of tissue markers.
+- packages: [segmantR]
+  dois: [10.3390/cancers18071087, 10.7150/thno.123815, 10.1016/j.jot.2026.101219]
+  kind: context
+  reason: Separating individual cells in stained tissue for cell-level measurements.
+- packages: [qupflowR]
+  dois: [10.1016/j.joca.2023.07.013, 10.1002/jbm.a.36377]
+  kind: context
+  reason: Digital pathology of tissue sections is the focus of this planned QuPath interface.
+- packages: [cellreportR]
+  dois: [10.3390/cells9040918, 10.1016/j.jot.2026.101219]
+  kind: context
+  reason: Recording and reporting microscopic observations from cell cultures.
+
+# Clinical imaging and functional outcomes
+- packages: [gaitR]
+  dois: [10.7150/thno.123815]
+  kind: method
+  reason: Gait parameters track motor recovery after spinal cord injury. The study examines rats. The package focuses on clinical gait data.
+- packages: [sonographR]
+  dois: [10.3390/diagnostics8030055]
+  kind: method
+  reason: Ultrasound assessment of tissue perfusion during tibial non-union treatment.
+- packages: [sonographR]
+  dois: [10.1136/bmjmilitary-2021-001821]
+  kind: context
+  reason: Collecting and reviewing ultrasound images for remote assessment.
+- packages: [fracimagR]
+  dois: [10.1016/j.otsr.2020.03.006]
+  kind: context
+  reason: Classification and measurement of femoral neck fractures on radiographs.
+- packages: [fracimagR]
+  dois: [10.1016/j.injury.2019.06.018, 10.1186/s13063-018-2681-9, 10.3390/diagnostics8030055, 10.2147/jir.s297329, 10.1016/j.jor.2019.08.018, 10.1186/s13018-018-0961-4, 10.1016/j.injury.2018.07.015]
+  kind: context
+  reason: Imaging of fracture gaps and bone healing complements assessment of non-union treatment.
+- packages: [scimagR]
+  dois: [10.3390/jcm10245977, 10.1093/brain/awab203]
+  kind: context
+  reason: Structural MRI and CT measures offer a complementary view of spinal cord damage and recovery.
+- packages: [pressR]
+  dois: [10.1177/23779608241229507]
+  kind: context
+  reason: Seated pressure distribution is relevant to pressure injury prevention in people with spinal cord injury.
+
+# Research design, biomarker analysis and evidence synthesis
+- packages: [revstudR]
+  dois: [10.3390/molecules29112466]
+  kind: context
+  reason: The comment examines how a review interpreted individual studies on selenium supplementation.
+- packages: [scimapR]
+  dois: [10.3390/molecules29112466]
+  kind: context
+  reason: Mapping the literature on selenium supplementation complements the review of individual studies.
+- packages: [songR, sorenR]
+  dois: [10.1016/j.jtemb.2024.127441]
+  kind: context
+  reason: Alternative ways to explore multivariate patterns in copper biomarkers alongside principal component analysis.
+- packages: [cttiR]
+  dois: [10.1093/brain/awab203, 10.3390/nu17030496, 10.7150/thno.123815, 10.1080/10790268.2019.1632060, 10.3390/antiox9050421, 10.3390/antiox8110509, 10.1089/neu.2015.4294, 10.1038/sc.2017.69, 10.1371/journal.pone.0159764]
+  kind: context
+  reason: Planning a longitudinal analysis of repeated measurements after spinal cord injury.
+- packages: [inferguidR]
+  dois: [10.1186/s13063-018-2681-9]
+  kind: context
+  reason: Planning sample size and statistical power for a randomised comparison.
+- packages: [infercalcR]
+  dois: [10.1093/brain/awab203, 10.1016/j.jor.2019.08.018]
+  kind: context
+  reason: Mixed-effects models offer one approach to analysing repeated measurements.
+- packages: [infercalcR]
+  dois: [10.1177/23779608241229507, 10.1371/journal.pone.0196051, 10.2147/jir.s297329]
+  kind: method
+  reason: Summarising complication rates and surgical outcomes in patient groups.
+- packages: [infercalcR, inferguidR]
+  dois: [10.3390/nu17030496, 10.3389/fimmu.2022.1022673, 10.3390/nu13020619, 10.3390/nu13061898, 10.3390/nu12072098, 10.1016/j.redox.2020.101764, 10.1016/j.jtemb.2019.126415, 10.1016/j.jtemb.2018.10.006, 10.3390/diagnostics8030055, 10.1186/s13018-018-0961-4, 10.1016/j.injury.2018.07.015, 10.1038/sc.2017.69, 10.1038/sc.2016.104, 10.3390/antiox9050421, 10.1371/journal.pone.0159764]
+  kind: method
+  reason: Assessing how well a biomarker discriminates between groups.
+- packages: [infercalcR]
+  dois: [10.1016/j.heliyon.2023.e20919, 10.3389/fimmu.2022.906551, 10.1016/j.redox.2022.102242, 10.3390/biomedicines9111714]
+  kind: method
+  reason: Comparing antibody responses across groups with different micronutrient levels.
+- packages: [infercalcR]
+  dois: [10.1201/9780429423482-87, 10.1038/sc.2016.44]
+  kind: context
+  reason: Comparing serum biomarker levels across groups following spinal cord injury.
+- packages: [infereportR]
+  dois: [10.3389/fimmu.2022.1022673, 10.3390/nu17030496, 10.1016/j.redox.2020.101764, 10.3390/nu14071407, 10.3390/nu12072098, 10.3390/jcm10245977, 10.3390/antiox9050421]
+  kind: context
+  reason: Reporting effect estimates and uncertainty for comparisons between outcome groups.
+
+- packages: [infercalcR, inferguidR]
+  dois: [10.3390/nu12123599]
+  kind: method
+  reason: ROC analysis compares dietary predictions of selenium status with circulating markers.
+- packages: [bloodspottR]
+  dois: [10.1182/bloodadvances.2026020033]
+  kind: method
+  reason: Quantifying erythrocytes in stained liver and spleen sections following transfusion.
+- packages: [molpathR]
+  dois: [10.3390/cancers18203281]
+  kind: method
+  reason: Linking tumour sequencing data to toxicity and survival outcomes in lung adenocarcinoma.
+- packages: [sonographR]
+  dois: [10.1136/military-2023-002453]
+  kind: method
+  reason: Ultrasound imaging of soft tissue at the site of a tendon injury.
+- packages: [sonographR]
+  dois: [10.2147/jir.s297329]
+  kind: method
+  reason: Contrast-enhanced ultrasound in the assessment of suspected infection in bone reconstruction.
+- packages: [gaitR]
+  dois: [10.1016/j.jot.2026.101219]
+  kind: method
+  reason: Gait measures track changes in motor function in a rat model. The package focuses on clinical gait data.
+- packages: [infercalcR, inferguidR]
+  dois: [10.1016/j.jot.2026.101219]
+  kind: method
+  reason: ROC curves assess how well histological markers distinguish levels of motor recovery.
+- packages: [infercalcR]
+  dois: [10.3390/nu14071407, 10.3389/fnins.2021.680240]
+  kind: method
+  reason: Rank-based comparisons of serum marker concentrations between outcome groups.
+- packages: [songR, sorenR]
+  dois: [10.3389/fimmu.2022.1022673, 10.7150/thno.123815]
+  kind: context
+  reason: Nonlinear embeddings offer an alternative to the principal component analysis of high-dimensional measurements.
+
+# Reviewed without a sufficiently specific link to this bibliography.
+- unmatched: [brainwritR, cellspecR, cuvis.r, delphyR, foldbenchR, harbouR, hexmakR, hyperannotatR, hyperloom, hypermodR, hyperspectaculR, hyperspectR, hypervideoR, libscanR, lstparsR, mssrscopR, phenoloom, phenoscapR, qviewparsR, reflowR, tbimagR, themakR, thoraximagR, tivis.r, vascimagR]

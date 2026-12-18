@@ -6,9 +6,60 @@ date: 2025-01-01
 ## 2026
 
 <div class="publication-item">
+<span class="pub-authors">Emil Chteinberg, Eva Philipp, Niklas Gebauer, Matthias Müller, Konrad Steinestel, Ute Mauer, Michael Rose, Ralf Marienfeld, Francesca Spada, Annette Arndt, Nadine T. Gaisa, Michael Grunert, Axel Künstner, Armin Riecke, <b>R Heller</b>, Arthur Bauer, Hanno Witte.</span>
+<span class="pub-title"><a href="https://doi.org/10.21203/rs.3.rs-11790408/v1">Spatial proteomics identifies FOXP3⁺ regulatory T-cells niches and tertiary lymphoid structure ecosystems associated with immune checkpoint inhibitor response in pulmonary large-cell neuroendocrine carcinoma (LCNEC)</a>.</span>
+<span class="pub-journal"><b><i>Research Square</i></b>. 2026.</span>
+<span class="pub-status">Preprint</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Erwin Henemann, Alexander-Stephan Henze, Florian Kroll, <b>R Heller</b>, Gerhard Achatz, Florian Gerhard, Christina Mayer, Vinzent Forstmeier.</span>
+<span class="pub-title"><a href="https://doi.org/10.48701/opus4-1012">Vom „Return-to-Sport“ zum „Return-to-Duty“ – Übertragung kriterienbasierter Rehabilitations- und Entscheidungskonzepte auf die militärische Wiedereingliederung</a>.</span>
+<span class="pub-journal"><b><i>Wehrmedizinische Monatsschrift</i></b>. 2026, 70(12):581–587.</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors"><b>R Heller</b>, Vinzent Forstmeier, Markus Huber-Lang, Konrad Steinestel, Lutz Schomburg, Paul A. Grützner, Alexander Younsi, Farid Pouralikhan, Stefan Grundler, Tina Histing, Gerhard Achatz.</span>
+<span class="pub-title"><a href="https://doi.org/10.48701/opus4-1011">Biomarkersignaturen der Traumaforschung: Von der Akutversorgung bis zur Rehabilitation</a>.</span>
+<span class="pub-journal"><b><i>Wehrmedizinische Monatsschrift</i></b>. 2026, 70(12):588–593.</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Dirk Fischer, Axel Franke, Christoph Reimertz, Benedikt Friemert, Gerhard Achatz, Bernhard Koch, <b>R Heller</b>.</span>
+<span class="pub-title"><a href="https://doi.org/10.48701/opus4-1010">Primat der medizinischen Dringlichkeit in der militärischen Rehabilitationsallokation: Völkerrechtliche Fundierung, prinzipienethische Reflexion und systemische Dilemmata</a>.</span>
+<span class="pub-journal"><b><i>Wehrmedizinische Monatsschrift</i></b>. 2026, 70(12):597–600.</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors"><b>R Heller</b>, Thilo Chillon, Obada T. Alhalabi, Andreas Bauer, Sandro M. Krieg, Gerhard Achatz, Hajo Haase, Lutz Schomburg, Arash Moghaddam, Alexander Younsi, Bahram Biglari.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/26dkou618">Translational cross-species modeling of serum selenium trajectories after traumatic spinal cord injury</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2026, DocDKOU26_Abs_2456.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors"><b>R Heller</b>, Maria Maares, Obada T. Alhalabi, Marco Mannes, Sandro M. Krieg, Gerhard Achatz, Hajo Haase, Lutz Schomburg, Arash Moghaddam, Bahram Biglari, Alexander Younsi.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/26dkou404">Translational signposts of free zinc, and total zinc homeostasis reveal early indicators of neurological recovery after traumatic spinal cord injury in a rodent model</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2026, DocDKOU26_Abs_2455.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Christian Riedel, Christian Neumann, <b>R Heller</b>, Arthur Bauer, Patrick Büchele, Konrad Steinestel, Michael Grunert, Jan Sölter, Niklas Gebauer, Annette Arndt, Matthias Müller, Armin Riecke, Hanno Witte.</span>
+<span class="pub-title"><a href="https://doi.org/10.3390/cancers18203281">PemToxTrial: An Observational Study of PEMetrexed-Associated Severe HematoTOXicity in Lung Adenocarcinoma with Bone Metastases</a>.</span>
+<span class="pub-journal"><b><i>Cancers</i></b>. 2026, 18(20):3281.</span>
+</div>
+
+<div class="publication-item">
 <span class="pub-authors">Xiaowei Zha, Guoli Zheng, Hao Wang, Obada T. Alhalabi, <b>R Heller</b>, Maryam Hatami, Thomas Skutella, Marcin Luzarowski, Xingjin Wang, Sandro M. Krieg, Andreas Unterberg, Alexander Younsi.</span>
 <span class="pub-title"><a href="https://doi.org/10.1016/j.jot.2026.101219">Transplantation of LPS, IL-4, and TGF-β-induced reparative-biased macrophages promotes early motor functional recovery after spinal cord injury in rats</a>.</span>
 <span class="pub-journal"><b><i>Journal of Orthopaedic Translation</i></b>. 2026, 60:101219.</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Susa Savukoski, Alina Maria Dettner, Anke Schultze, Christoph Gerber, Michael Stefan Steinberger, Rebecca Halbgebauer, Peter Melter, Arthur Dopler, Annette Palmer, Christian Karl Braun, Susanne Hafner, Bo Nilsson, Kristina Nilsson-Ekdahl, Tom Eirik Mollnes, <b>R Heller</b>, Hubert Schrezenmeier, Christoph Q. Schmidt, Markus S. Huber-Lang, Marco Mannes.</span>
+<span class="pub-title"><a href="https://doi.org/10.1182/bloodadvances.2026020033">In vivo evidence of effective complement modulation by TriFu in comparison to C5 inhibition and complement depletion</a>.</span>
+<span class="pub-journal"><b><i>Blood Advances</i></b>. 2026, 10(16):5722–5733.</span>
 </div>
 
 <div class="publication-item">
@@ -46,6 +97,13 @@ date: 2025-01-01
 <span class="pub-journal"><b><i>Nutrients</i></b>. 2025, 17(3).</span>
 </div>
 
+
+<div class="publication-item">
+<span class="pub-authors">Christoph Walter Jänig, Sabine Sauer, Kai Kehe, Dirk Steinritz, Florian Holzapfel, Peter Biberthaler, Christoph Parhofer, Martin Kulla, <b>R Heller</b>, Robert Deisz, Philipp Ostertag, Andreas Garcia Bardon, Emanuel Vits, Willi Schmidbauer.</span>
+<span class="pub-title"><a href="https://doi.org/10.13140/rg.2.2.26033.08806">Autonomous Patient Transport Unit (APTU) - a new approach for seamless medical care on the battlefield</a>.</span>
+<span class="pub-journal"><b><i>AMSUS Annual Meeting</i></b>. 2025, Poster 60.</span>
+<span class="pub-status">Conference poster</span>
+</div>
 
 ## 2024
 
@@ -101,6 +159,13 @@ date: 2025-01-01
 </div>
 
 <div class="publication-item">
+<span class="pub-authors">Patrick Haubruck, <b>R Heller</b>.</span>
+<span class="pub-title"><a href="https://doi.org/10.1016/j.rcot.2023.06.015">Face aux nouveaux défis de la prise en charge des patients traumatisés, la recherche de la perfection doit rester une quête essentielle</a>.</span>
+<span class="pub-journal"><b><i>Revue de Chirurgie Orthopédique et Traumatologique</i></b>. 2023, 109(5):635–637.</span>
+<span class="pub-status">French edition</span>
+</div>
+
+<div class="publication-item">
 <span class="pub-authors">P Haubruck, <b>R Heller</b>, CL Blaker, EC Clarke, SM Smith, D Burkhardt, YLD Liu, S Stoner, S Zaki, CC Shu, CB Little.</span>
 <span class="pub-title"><a href="https://doi.org/10.1016/j.joca.2023.07.013">Streamlining Quantitative Joint-Wide Medial Femoro-Tibial Histopathological Scoring of Mouse Post-Traumatic Knee Osteoarthritis Models</a>.</span>
 <span class="pub-journal"><b><i>OSTEOARTHRITIS AND CARTILAGE</i></b>. 2023, 31(12):1602–1611.</span>
@@ -135,6 +200,13 @@ date: 2025-01-01
 
 
 ## 2021
+
+<div class="publication-item">
+<span class="pub-authors">Anna Speicher, Michael Tanner, <b>R Heller</b>, Oliver Sedlaczek, Simon David Sprengel, Patrick Haubruck, Gerhard Schmidmaier, Matthias Miska.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/21dkou028">Interdisziplinäre radiologische Konsolidierungsbeurteilung von Pseudarthrosen: Reicht ein Röntgenbild aus?</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2021, DocAB15-766.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
 
 <div class="publication-item">
 <span class="pub-authors">Seelig J, <b>R Heller</b>, Haubruck P, Sun Q, Georg Klingenberg J, Hackler J, Crowell HL, Daniel V, Moghaddam A, Schomburg L, Biglari B.</span>
@@ -276,6 +348,27 @@ date: 2025-01-01
 ## 2019
 
 <div class="publication-item">
+<span class="pub-authors"><b>R Heller</b>, Julian Seelig, Tobias Bock, Patrick Haubruck, Paul A. Grützner, Lutz Schomburg, Arash Moghaddam-Alvandi, Bahram Biglari.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/19dkou460">Verhältnis des Selenstatus zur Neuro-Regeneration nach traumatischer Rückenmarksverletzung (TSCI)</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2019, 19dkou460.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Arash Moghaddam-Alvandi, <b>R Heller</b>, Julian Seelig, Patrick Haubruck, Paul A. Grützner, Lutz Schomburg, Bahram Biglari.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/19dkou454">Prädiktion des Potentials neurologischer Remission nach traumatischer Rückenmarksverletzung (TSCI)</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2019, 19dkou454.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
+<span class="pub-authors">Bahram Biglari, <b>R Heller</b>, Manuel Hörner, André Sperl, Bruno Reible, Patrick Haubruck, Paul A. Grützner, Arash Moghaddam-Alvandi.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/19dkou615">Neuartiger Ansatz für eine frühzeitige Beurteilung des Potentials eines Patienten für eine neurologische Remission nach einer akuten Rückenmarksverletzung: Analyse der Konzentrationsdynamik von Hämoglobin und Erythropoietin</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2019, 19dkou615.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
 <span class="pub-authors"><b>R Heller</b>, Tobias Bock, Patrick Haubruck, Julian Seelig, Arash Moghaddam.</span>
 <span class="pub-title"><a href="https://doi.org/10.1016/j.jtemb.2018.10.006">Relation of Selenium Status to Neuro-Regeneration after Traumatic Spinal Cord Injury</a>.</span>
 <span class="pub-journal"><b><i>Journal of trace elements in medicine and biology : organ of the Society for Minerals and Trace Elements</i></b>. 2019, 51:141–149.</span>
@@ -354,6 +447,13 @@ date: 2025-01-01
 </div>
 
 <div class="publication-item">
+<span class="pub-authors"><b>R Heller</b>, Bahram Biglari, Volker Daniel, Arash Moghaddam-Alvandi.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/17dkou602">CCL-2 as possible early marker for remission after traumatic spinal cord injury</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2017, 17dkou602.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
+
+<div class="publication-item">
 <span class="pub-authors">A Moghaddam, <b>R Heller</b>, V Daniel, T Swing, M Akbar, HJ Gerner, B Biglari.</span>
 <span class="pub-title"><a href="https://doi.org/10.1038/sc.2016.104">Exploratory Study to Suggest the Possibility of MMP-8 and MMP-9 Serum Levels as Early Markers for Remission after Traumatic Spinal Cord Injury</a>.</span>
 <span class="pub-journal"><b><i>SPINAL CORD</i></b>. 2017, 55(1):8–15.</span>
@@ -361,6 +461,13 @@ date: 2025-01-01
 
 
 ## 2016
+
+<div class="publication-item">
+<span class="pub-authors">Andre Sperl, Arash Moghaddam-Alvandi, <b>R Heller</b>, Bahram Biglari.</span>
+<span class="pub-title"><a href="https://doi.org/10.3205/16dkou747">Elevated IGF-1 levels after spinal Cord Injury: A new model to understand the biochemical processes after spinal cord injury</a>.</span>
+<span class="pub-journal"><b><i>Deutscher Kongress für Orthopädie und Unfallchirurgie</i></b>. 2016, 16dkou747.</span>
+<span class="pub-status">Conference abstract</span>
+</div>
 
 <div class="publication-item">
 <span class="pub-authors">A Moghaddam, A Sperl, <b>R Heller</b>, HJ Gerner, B Biglari.</span>

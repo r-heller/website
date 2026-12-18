@@ -64,7 +64,9 @@
   {{ end }}
   <footer class="cttir-card__links">
     {{ with $p.repo }}<a href="{{ . }}" rel="noopener">GitHub</a>{{ end }}
-    {{ with $p.docs }}<a href="{{ . }}" rel="noopener">Docs</a>{{ end }}
+    {{ if and $p.docs (ne $p.docs $p.repo) }}<a href="{{ $p.docs }}" rel="noopener">Docs</a>{{ end }}
+    {{ if eq $cat "R Packages" }}<a href="{{ "overview/" | relURL }}?focus=sw-{{ $p.name | urlquery }}">Connections</a>{{ end }}
+    {{ with $p.cran }}<a href="{{ . }}" rel="noopener">CRAN</a>{{ end }}
     {{ with $p.zenodo }}<a href="{{ . }}" rel="noopener">Zenodo</a>{{ end }}
   </footer>
 </article>
