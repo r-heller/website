@@ -6,7 +6,7 @@ tags: ["R", "ggplot2", "visualisation"]
 weight: 2
 ---
 
-Good visualisation is the backbone of data analysis. R's `ggplot2` package implements the **grammar of graphics**, giving you a flexible, layered system for building any plot you can imagine.
+Visualisation is an integral part of data analysis. In R, `ggplot2` implements the **grammar of graphics**. Individual layers can be combined to construct a plot suited to the question under investigation.
 
 ## Setup
 
@@ -18,7 +18,7 @@ mtcars$cyl <- factor(mtcars$cyl)
 
 ## The Grammar of Graphics
 
-Every ggplot has three essential components:
+Each ggplot comprises three essential components:
 
 1. **Data** — the data frame
 2. **Aesthetics** (`aes()`) — mappings from variables to visual properties
@@ -160,8 +160,8 @@ ggsave("my_plot.pdf", p, width = 8, height = 5)
 
 - Use `ggplot2` for all your plotting needs — it is the gold standard in R.
 - Build plots in layers: data → aesthetics → geometry → labels → theme.
-- Use facets for multi-panel plots comparing groups.
-- Create a custom theme for consistent, publication-ready figures.
+- Use facets to compare groups in separate panels of the same plot.
+- Define a custom theme to ensure a consistent presentation of figures prepared for publication.
 
 **Previous:** [← Descriptive Statistics]({{< ref "01-descriptive-statistics" >}})
 **Next:** [Inferential Statistics →]({{< ref "03-inferential-statistics" >}})

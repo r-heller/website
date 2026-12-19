@@ -6,7 +6,7 @@ tags: ["R", "regression", "modelling", "GLM", "mixed models"]
 weight: 4
 ---
 
-Statistical models let you quantify relationships between variables, make predictions, and test hypotheses about causal mechanisms. This tutorial covers the modelling workflow from simple linear regression to mixed-effects models.
+Statistical models are used to quantify relationships between variables, make predictions and test hypotheses about causal mechanisms. The modelling procedure is illustrated for models ranging from simple linear regression to mixed-effects models.
 
 ## Setup
 
@@ -145,7 +145,7 @@ deviance(model_pois) / df.residual(model_pois)
 
 ## Mixed-Effects Models
 
-When data has a hierarchical or grouped structure (e.g., students within schools, measurements within subjects):
+For data with a hierarchical or grouped structure (e.g., students within schools, measurements within subjects):
 
 ```r
 library(lme4)
@@ -223,10 +223,10 @@ model2 %>%
 
 ## Key Takeaways
 
-- Always check model assumptions with diagnostic plots.
+- Always use diagnostic plots to assess the model assumptions.
 - Use `broom` for tidy model output.
 - Choose GLMs when the response variable is not continuous/normal.
-- Use mixed models for grouped/hierarchical data.
-- Report effect sizes and confidence intervals, not just p-values.
+- Use mixed models for grouped or hierarchical data.
+- In addition to p-values, report effect sizes and confidence intervals.
 
 **Previous:** [← Inferential Statistics]({{< ref "03-inferential-statistics" >}})

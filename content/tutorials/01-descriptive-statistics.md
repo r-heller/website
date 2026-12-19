@@ -6,7 +6,7 @@ tags: ["R", "statistics", "descriptive"]
 weight: 1
 ---
 
-Descriptive statistics give you a first look at your data. Before running any model, you need to understand the shape, centre, and spread of your variables.
+Before fitting a model, examine the distribution of each variable. Descriptive statistics summarise its centre, spread and shape.
 
 ## Setup
 
@@ -130,9 +130,9 @@ A skewness near 0 indicates symmetry. Kurtosis near 3 indicates a normal-like ta
 
 ## Key Takeaways
 
-- Always start with descriptive statistics before modelling.
-- Use `summary()` and `describe()` for a quick overview.
+- Always examine the descriptive statistics before fitting a model.
+- The functions `summary()` and `describe()` provide an initial overview.
 - Check normality with Shapiro-Wilk and Q-Q plots.
-- Group-wise summaries using `dplyr` reveal differences across subgroups.
+- Differences between subgroups are apparent in the group-wise summaries obtained with `dplyr`.
 
 **Next:** [Data Visualisation →]({{< ref "02-data-visualisation" >}})

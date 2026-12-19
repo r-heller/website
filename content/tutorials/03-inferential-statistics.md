@@ -6,7 +6,7 @@ tags: ["R", "statistics", "inferential", "hypothesis testing"]
 weight: 3
 ---
 
-Inferential statistics let you draw conclusions about a population based on sample data. This tutorial covers the most common hypothesis tests and when to use each one.
+In inferential statistics, observations made in a sample are used to draw conclusions about the population. The following examples illustrate the circumstances under which the most common hypothesis tests are applied.
 
 ## Setup
 
@@ -175,10 +175,10 @@ prop.test(sum(mtcars$am), nrow(mtcars))
 
 ## Key Takeaways
 
-- Always check assumptions before choosing a test.
+- Always assess the assumptions before selecting a statistical test.
 - Use Welch's t-test (the default) unless you have good reason to assume equal variances.
-- Report effect sizes alongside p-values — statistical significance ≠ practical significance.
-- When assumptions are violated, use non-parametric alternatives.
+- Report effect sizes together with p-values. Statistical significance does not imply practical significance.
+- Use non-parametric alternatives when the assumptions are violated.
 
 **Previous:** [← Data Visualisation]({{< ref "02-data-visualisation" >}})
 **Next:** [Regression & Modelling →]({{< ref "04-regression-modelling" >}})

@@ -1,11 +1,11 @@
 ---
 title: "Tutorials"
-description: "Explore 1,801 R tutorials in 23 topic areas, including twelve workflows, plus a four-part introduction to statistics."
+description: "Explore 1,886 R tutorials in 23 topic areas, including twelve workflows, plus a four-part introduction to statistics."
 ---
 
 ## R tutorials
 
-The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,801 method and workflow articles in 23 topic areas**, plus 30 decision guides and 16 Shiny guides. Choose two columns in **Explore relationships** to compare the values on an interactive chart. Select a point to inspect its row, then download the inputs, the results table, the figure and the R script to reproduce the example.
+The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,886 method and workflow articles in 23 topic areas**, plus 30 decision guides and 16 Shiny guides. Choose two columns in **Explore relationships** to compare the values on an interactive chart. Select a point to inspect its row, then download the inputs, the results table, the figure and the R script to reproduce the example.
 
 ### Start with a question
 
@@ -26,6 +26,10 @@ The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,8
 - [Allocate sixteen observations](https://cttir.github.io/tutorials/tutorials/sample-size/inferguidr-boschloo-plotdata-allocation.html) and see why a balanced split can miss the highest power in an exact test.
 - [Inspect a voxel surface](https://cttir.github.io/tutorials/tutorials/dicom-imaging/sonographr-surface-mesh.html) by comparing threshold levels, exposed faces and triangle counts.
 - [Replay a walking sequence](https://cttir.github.io/tutorials/tutorials/research-tools/gaitr-gait-animate.html) and check how frame rate affects the measured peak.
+- [Watch two simulated points blink](https://cttir.github.io/tutorials/tutorials/spatial-imaging/mssrscopr-mssr-stack.html) and verify that reversing the frame order preserves the reconstructed images.
+- [Connect points by distance](https://cttir.github.io/tutorials/tutorials/spatial-imaging/phenoscapr-spatialnetworkplot.html) and find when the last isolated group joins the network.
+- [Test a three-dimensional alignment](https://cttir.github.io/tutorials/tutorials/dicom-imaging/fracimagr-register-rigid-icp.html) against the known rotation of a point cloud.
+- [Build a synthetic comparison](https://cttir.github.io/tutorials/tutorials/meta-analysis/scimapr-sm-synth.html) and check how closely it follows a series before a chosen date.
 - [Select a group of observations](https://cttir.github.io/tutorials/tutorials/visualisation/linked-brushing.html) and track the same data across two charts.
 - [Match two exact tests](https://cttir.github.io/tutorials/tutorials/inference/infercalcr-boschloo-test.html) by checking how infercalcR and exact2x2 define the group order.
 - [Explore a spectral mixture](https://cttir.github.io/tutorials/tutorials/spectral-imaging/hyperspectr-hs-unmix-nnls.html) with hyperspectR and nnls.
@@ -38,9 +42,9 @@ The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,8
 
 ## Tutorial series on this site
 
-A short **R statistics tutorial series** hosted on this site. It is designed to take you from summarising raw data all the way to building and interpreting complex statistical models — with beautiful visualisations along the way.
+This short **R statistics tutorial series** on the site follows the analysis from the initial description of the raw data to the development and interpretation of complex statistical models. Visualisations accompany the individual steps.
 
-Each tutorial includes fully reproducible R code that you can copy and run in your own R environment.
+The R code supplied with each tutorial can be copied and run in your own R environment to reproduce the analysis.
 
 ### Learning Path
 
