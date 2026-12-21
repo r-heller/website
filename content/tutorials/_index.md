@@ -1,11 +1,17 @@
 ---
 title: "Tutorials"
-description: "Explore 1,886 R tutorials in 23 topic areas, including twelve workflows, plus a four-part introduction to statistics."
+description: "Explore 1,898 R tutorials in 23 topic areas, including twelve workflows, plus a four-part introduction to statistics."
 ---
 
 ## R tutorials
 
-The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,886 method and workflow articles in 23 topic areas**, plus 30 decision guides and 16 Shiny guides. Choose two columns in **Explore relationships** to compare the values on an interactive chart. Select a point to inspect its row, then download the inputs, the results table, the figure and the R script to reproduce the example.
+The [CTTIR tutorial collection](https://cttir.github.io/tutorials/) covers **1,898 method and workflow articles in 23 topic areas**, plus 30 decision guides and [44 Shiny guides](https://cttir.github.io/tutorials/shiny/). Choose two columns in **Explore relationships** to compare the values on an interactive chart. Select a point to inspect its row, then download the inputs, the results table, the figure and the R script to reproduce the example.
+
+### Work through an image series
+
+- [Build a false colour map](https://cttir.github.io/tutorials/tutorials/spectral-imaging/cube-orientation.html) and inspect the spectrum at a selected position. The [six spectral tutorials](https://cttir.github.io/tutorials/tutorials/spectral-imaging/#from-measurement-to-interpretation) continue through unmixing, incomplete time series, prediction and drift.
+- [Explore a multiplex image in Seurat](https://cttir.github.io/tutorials/tutorials/spatial-imaging/seurat-protein-assay.html). The [six spatial tutorials](https://cttir.github.io/tutorials/tutorials/spatial-imaging/#from-measurement-to-interpretation) follow labelled objects into a cell table, a neighbourhood graph and an analysis of independent specimens.
+- [Open the application guides](https://cttir.github.io/tutorials/shiny/) for 28 package interfaces with screenshots and independent calculations. Start with [delphyR](https://cttir.github.io/tutorials/shiny/44-delphi-round.html), [brainwritR](https://cttir.github.io/tutorials/shiny/22-writing-rounds.html) or the [spectral viewer](https://cttir.github.io/tutorials/shiny/27-cube-explorer.html).
 
 ### Start with a question
 
