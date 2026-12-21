@@ -231,7 +231,7 @@ let browser;
    assert.notEqual(after,before);
    await page.reload();await ready();
    assert.equal(await locator('targets').innerText(),after);
-   await page.locator('#dark-mode-toggle').click();
+   await page.locator('.cttir-mode-button').click();await page.locator('#cttir-mode-panel [data-bs-theme-value="dark"]').click();
    await noOverflow();
    await locator('reset').click();
    await clickView(/^Publications/);
